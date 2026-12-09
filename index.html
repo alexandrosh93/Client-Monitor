@@ -268,6 +268,16 @@ main{max-width:1400px;margin:0 auto;padding:1.25rem 1.1rem}
 /* TOAST */
 .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#1e3a6e,#2d52a0);color:#fff;font-size:13px;font-weight:500;padding:10px 22px;border-radius:99px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 4px 20px rgba(30,58,110,.4)}
 .toast.show{opacity:1}
+.trash-row{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--border)}
+.trash-row:last-child{border-bottom:none}
+.trash-kind{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:6px;background:#eef1f6;color:#475569;flex-shrink:0;min-width:78px;text-align:center}
+.trash-client{background:#e8effb;color:#1e3a6e}.trash-comment{background:#fff3cd;color:#856404}
+.trash-main{flex:1;min-width:0}.trash-label{font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trash-meta{font-size:11px;color:var(--text-3);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trash-btn{font-size:12px!important;padding:5px 12px!important;flex-shrink:0}
+.toast.has-action{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 20px}
+.toast-act{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:99px;font:600 12px 'DM Sans',sans-serif;padding:5px 12px;cursor:pointer}
+.toast-act:hover{background:rgba(255,255,255,.26)}
 
 /* ═══════ DASHBOARD ═══════ */
 #dashboard{display:none;padding:.5rem 0}
@@ -975,30 +985,11 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
   <button class="mtile" onclick="closeMoreSheet();exportExcel()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span>Export Excel</span></button>
   <button class="mtile" id="msheet-users" style="display:none" onclick="closeMoreSheet();openUsersPanel()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/><path d="M19 8v6M22 11h-6"/></svg><span>Users</span></button>
   <button class="mtile" onclick="closeMoreSheet();openAuditTrail()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg><span>Audit trail</span></button>
+  <button class="mtile" onclick="closeMoreSheet();openTrash()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg><span>Deleted</span></button>
   <button class="mtile" onclick="closeMoreSheet();openSettings()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg><span>Sync &amp; backup</span></button>
   </div>
   <button class="msheet-out" onclick="closeMoreSheet();doLogout()">Log out</button>
 </div>
-<div id="msheet" class="no-print" role="dialog" aria-label="More">
-  <div class="msheet-grip"></div>
-  <div class="msheet-user"><span id="msheet-user"></span><button onclick="closeMoreSheet();openChangePassword()">Change password</button></div>
-  <div class="msheet-h">Work</div>
-  <button onclick="closeMoreSheet();goMyClients()">My clients</button>
-  <button onclick="closeMoreSheet();setView('dash')">Dashboard</button>
-  <button onclick="closeMoreSheet();openVatReport()">VAT reminders</button>
-  <button onclick="closeMoreSheet();openStkReport()">Stock take</button>
-  <div class="msheet-h">Options</div>
-  <button onclick="closeMoreSheet();openImplMgr()">Implementors</button>
-  <button onclick="closeMoreSheet();openModsMgr()">Modules</button>
-  <button onclick="closeMoreSheet();exportPDF()">Export PDF</button>
-  <button onclick="closeMoreSheet();exportExcel()">Export Excel</button>
-  <div class="msheet-h">Settings</div>
-  <button id="msheet-users" onclick="closeMoreSheet();openUsersPanel()" style="display:none">Users</button>
-  <button onclick="closeMoreSheet();openAuditTrail()">Audit trail</button>
-  <button onclick="closeMoreSheet();openSettings()">Sync &amp; backup</button>
-  <button class="msheet-out" onclick="closeMoreSheet();doLogout()">Log out</button>
-</div>
-
 <!-- SIDE MENU OVERLAY -->
 <div id="sidemenu-overlay" onclick="closeSideMenu()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;transition:opacity .2s"></div>
 
@@ -1114,6 +1105,11 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
   <button class="smenu-item" onclick="openAuditTrail();closeSideMenuAfterAction()">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
     <span class="smenu-label">Audit Trail</span>
+  </button>
+
+  <button class="smenu-item" onclick="openTrash();closeSideMenuAfterAction()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+    <span class="smenu-label">Deleted items</span>
   </button>
 
   <button class="smenu-item" onclick="openSettings();closeSideMenuAfterAction()">
@@ -1263,6 +1259,14 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
 </div>
 
 <!-- Audit Trail Modal -->
+<div class="modal-bg" id="trash-modal" onclick="bgClick(event,'trash-modal')">
+  <div class="modal modal-wide" style="max-width:680px">
+    <h3>🗑 Deleted items</h3>
+    <div style="font-size:12px;color:var(--text-3);margin:-.35rem 0 .85rem">Deleted clients (with their tasks), implementors, modules and comments are kept here and can be restored.</div>
+    <div id="trash-list" style="max-height:440px;overflow-y:auto"></div>
+    <div class="modal-btns"><button class="btn-cancel" onclick="closeModal('trash-modal')">Close</button></div>
+  </div>
+</div>
 <div class="modal-bg" id="audit-modal" onclick="bgClick(event,'audit-modal')">
   <div class="modal modal-wide" style="max-width:760px">
     <h3>📋 Audit Trail</h3>
@@ -1283,7 +1287,6 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
       </select>
       <input id="audit-f-search" type="text" placeholder="Search…" oninput="renderAuditTable()" style="font-family:'DM Sans',sans-serif;font-size:12px;padding:5px 9px;border:1px solid var(--border-md);border-radius:var(--radius);background:var(--bg);color:var(--text);outline:none;flex:1;min-width:120px">
       <button class="btn-outline" style="font-size:11px;padding:4px 10px" onclick="exportAuditCSV()">⬇ CSV</button>
-      <button class="btn-outline" style="font-size:11px;padding:4px 10px;color:#a32d2d;border-color:#f7c1c1" onclick="resetAuditTrail()">🗑 Reset</button>
     </div>
     <div id="audit-table" style="max-height:420px;overflow-y:auto"></div>
     <div class="modal-btns"><button class="btn-cancel" onclick="closeModal('audit-modal')">Close</button></div>
@@ -1780,24 +1783,34 @@ function startAutoRefresh(){
 async function gistSaveSettings(){toast("Sync now handled by Supabase.");}
 
 /* ── SAVE (local + debounced Gist push) ── */
-function save(){
+// Only the clients that changed are written, so one person's stale copy never
+// overwrites a colleague's edits or brings back a client someone else deleted.
+let _dirtyIds=new Set(),_dirtyAll=false;
+function save(id){
+  if(id===undefined)_dirtyAll=true;else _dirtyIds.add(id);
   clearTimeout(syncTimer);
   setSyncStatus('spin','Saving…');
   syncTimer=setTimeout(()=>pushToSupabase(),1500);
 }
-function saveNow(){
+function saveNow(id){
+  if(id===undefined)_dirtyAll=true;else _dirtyIds.add(id);
   clearTimeout(syncTimer);
   setSyncStatus('spin','Saving…');
   pushToSupabase();
 }
 async function pushToSupabase(){
+  const all=_dirtyAll,ids=[..._dirtyIds];
+  _dirtyAll=false;_dirtyIds.clear();
+  const rows=(all?clients:clients.filter(c=>ids.includes(c.id))).map(clientToDb);
+  if(!rows.length){setSyncStatus('ok','Supabase ✓');return;}
   try{
-    const {error}=await sb.from('clients').upsert(clients.map(clientToDb),{onConflict:'id'});
+    const {error}=await sb.from('clients').upsert(rows,{onConflict:'id'});
     if(error)throw error;
     setSyncStatus('ok','Supabase ✓');
     stampBackup('supabase');
   }catch(e){
     console.error('Save error:',e);
+    if(all)_dirtyAll=true;else ids.forEach(i=>_dirtyIds.add(i));
     setSyncStatus('err','Save failed');
     toast('Could not save to Supabase.');
   }
@@ -1945,7 +1958,15 @@ function switchTab(tab){
 }
 
 async function gistSaveSettings(){toast("Sync now handled by Supabase.");}
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+let _toastT=null;
+function toast(m){const t=document.getElementById('toast');clearTimeout(_toastT);t.classList.remove('has-action');t.textContent=m;t.classList.add('show');_toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+function toastAction(m,label,fn,ms){
+  const t=document.getElementById('toast');clearTimeout(_toastT);
+  t.textContent=m;const b=document.createElement('button');b.type='button';b.className='toast-act';b.textContent=label;
+  b.onclick=()=>{t.classList.remove('show','has-action');clearTimeout(_toastT);fn();};
+  t.appendChild(b);t.classList.add('show','has-action');
+  _toastT=setTimeout(()=>t.classList.remove('show','has-action'),ms||7000);
+}
 function fmt(d){if(!d)return '—';const dt=new Date(d+'T00:00:00');return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
 
 /* ── STARS (display only, not interactive) ── */
@@ -2085,7 +2106,7 @@ function fmToggle(e,val){
 function updateFMUI(){
   const sorted=[...ALL_MODS].sort((a,b)=>a.localeCompare(b));
   const itemsEl=document.getElementById('fm-items');
-  if(itemsEl){itemsEl.innerHTML=sorted.map(m=>`<div class="dd-item" data-val="${m}" onclick="fmToggle(event,'${m}')"><div class="dd-check" id="fmdc-${m}">${selMods.has(m)?'✓':''}</div> ${m}</div>`).join('');}
+  if(itemsEl){itemsEl.innerHTML=sorted.map(m=>`<div class="dd-item" data-val="${esc(m)}" onclick="fmToggle(event,this.dataset.val)"><div class="dd-check">${selMods.has(m)?'✓':''}</div> ${esc(m)}</div>`).join('');}
   const none=selMods.size===0;
   const allEl=document.getElementById('fmdc-all');
   if(allEl){allEl.textContent=none?'✓':'';document.querySelector('#fm-panel [data-val=""]')?.classList.toggle('checked',none);}
@@ -2101,27 +2122,27 @@ function populateImplFilter(){
   const sorted=[...implementors].sort((a,b)=>a.localeCompare(b));
   const el=document.getElementById('fi-items');
   if(!el)return;
-  el.innerHTML=sorted.map(i=>`<div class="dd-item" data-val="${i}" onclick="fiToggle(event,'${i}')"><div class="dd-check">${selImpls.has(i)?'✓':''}</div> ${i}</div>`).join('');
+  el.innerHTML=sorted.map(i=>`<div class="dd-item" data-val="${esc(i)}" onclick="fiToggle(event,this.dataset.val)"><div class="dd-check">${selImpls.has(i)?'✓':''}</div> ${esc(i)}</div>`).join('');
   // also keep legacy f-impl if it exists
   const sel=document.getElementById('f-impl');
   if(sel){
     const cur=sel.value;
-    sel.innerHTML=`<option value="">All implementors</option>`+sorted.map(i=>`<option${i===cur?' selected':''}>${i}</option>`).join('');
+    sel.innerHTML=`<option value="">All implementors</option>`+sorted.map(i=>`<option value="${esc(i)}"${i===cur?' selected':''}>${esc(i)}</option>`).join('');
   }
   // populate manager and city filters from client data
   const mgrs=[...new Set(clients.map(c=>c.mgr).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   const mgrItemsEl=document.getElementById('fmgr-items');
-  if(mgrItemsEl)mgrItemsEl.innerHTML=mgrs.map(m=>`<div class="dd-item" data-val="${m}" onclick="fmgrSet(event,'${m}')"><div class="dd-check">${selMgr===m?'✓':''}</div> ${m}</div>`).join('');
+  if(mgrItemsEl)mgrItemsEl.innerHTML=mgrs.map(m=>`<div class="dd-item" data-val="${esc(m)}" onclick="fmgrSet(event,this.dataset.val)"><div class="dd-check">${selMgr===m?'✓':''}</div> ${esc(m)}</div>`).join('');
   updateFMGRUI();
   const cities=[...new Set(clients.map(c=>c.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   const cityItemsEl=document.getElementById('fcity-items');
-  if(cityItemsEl)cityItemsEl.innerHTML=cities.map(c=>`<div class="dd-item" data-val="${c}" onclick="fcitySet(event,'${c}')"><div class="dd-check">${selCity===c?'✓':''}</div> ${c}</div>`).join('');
+  if(cityItemsEl)cityItemsEl.innerHTML=cities.map(c=>`<div class="dd-item" data-val="${esc(c)}" onclick="fcitySet(event,this.dataset.val)"><div class="dd-check">${selCity===c?'✓':''}</div> ${esc(c)}</div>`).join('');
   updateFCITYUI();
   // keep module filter items in sync (sorted)
   const fmItemsEl=document.getElementById('fm-items');
   if(fmItemsEl){
     const sorted=[...ALL_MODS].sort((a,b)=>a.localeCompare(b));
-    fmItemsEl.innerHTML=sorted.map(m=>`<div class="dd-item" data-val="${m}" onclick="fmToggle(event,'${m}')"><div class="dd-check" id="fmdc-${m}">${selMods.has(m)?'✓':''}</div> ${m}</div>`).join('');
+    fmItemsEl.innerHTML=sorted.map(m=>`<div class="dd-item" data-val="${esc(m)}" onclick="fmToggle(event,this.dataset.val)"><div class="dd-check">${selMods.has(m)?'✓':''}</div> ${esc(m)}</div>`).join('');
   }
 }
 
@@ -2275,7 +2296,7 @@ function render(){
     list.forEach(c=>{if(groups[c.status])groups[c.status].push(c);});
     S_ORDER.forEach(st=>{
       const g=groups[st];if(!g.length)return;
-      html+=`<div class="group-label" data-status="${st}">${st} <span style="font-weight:400;color:var(--text-3)">(${g.length})</span></div>`;
+      html+=`<div class="group-label" data-status="${esc(st)}">${esc(st)} <span style="font-weight:400;color:var(--text-3)">(${g.length})</span></div>`;
       g.forEach(c=>{html+=buildRow(c);});
     });
   } else if(sortMode==='mgr'){
@@ -2283,7 +2304,7 @@ function render(){
     const mgrs=[...new Set(list.map(c=>c.mgr))].sort();
     mgrs.forEach(mg=>{
       const g=list.filter(c=>c.mgr===mg).sort((a,b)=>S_ORDER.indexOf(a.status)-S_ORDER.indexOf(b.status)||a.name.localeCompare(b.name));
-      html+=`<div class="group-label">Manager: ${mg} <span style="font-weight:400;color:var(--text-3)">(${g.length})</span></div>`;
+      html+=`<div class="group-label">Manager: ${esc(mg)} <span style="font-weight:400;color:var(--text-3)">(${g.length})</span></div>`;
       g.forEach(c=>{html+=buildRow(c);});
     });
   } else if(sortMode==='impl'){
@@ -2291,7 +2312,7 @@ function render(){
     const impls=[...new Set(list.map(c=>c.implementor||'—'))].sort();
     impls.forEach(imp=>{
       const g=list.filter(c=>(c.implementor||'—')===imp);
-      html+=`<div class="group-label">Implementor: ${imp} <span style="font-weight:400;color:var(--text-3)">(${g.length})</span></div>`;
+      html+=`<div class="group-label">Implementor: ${esc(imp)} <span style="font-weight:400;color:var(--text-3)">(${g.length})</span></div>`;
       g.forEach(c=>{html+=buildRow(c);});
     });
   } else {
@@ -2320,9 +2341,9 @@ function clientProgress(c){
 }
 
 function buildRow(c){
-  const sc='s-'+c.status.replace(/ /g,'-');
-  const mods=ALL_MODS.filter(m=>c.modules.includes(m)).map(m=>`<span class="mod on">${m}</span>`).join('');
-  const contactLine=c.contact?`<span class="rh-contact">👤 ${c.contact}</span>`:'';
+  const sc='s-'+String(c.status||'').replace(/[^A-Za-z0-9-]/g,'-');
+  const mods=ALL_MODS.filter(m=>c.modules.includes(m)).map(m=>`<span class="mod on">${esc(m)}</span>`).join('');
+  const contactLine=c.contact?`<span class="rh-contact">👤 ${esc(c.contact)}</span>`:'';
   const gradeOnRow=`<div class="rh-grade">${starsHtml(c.grade||0,12)}</div>`;
 
   // progress
@@ -2365,28 +2386,28 @@ function buildRow(c){
   // notes shown only in PDF
   const notesForPdf=(c.comment||c.todo)?`
     <div class="pdf-notes">
-      ${c.comment?`<div class="pdf-notes-lbl">Notes</div><div>${c.comment}</div>`:''}
-      ${c.todo?`<div class="pdf-notes-lbl" style="margin-top:3px">Notes</div><div>${c.todo}</div>`:''}
+      ${c.comment?`<div class="pdf-notes-lbl">Notes</div><div>${esc(c.comment)}</div>`:''}
+      ${c.todo?`<div class="pdf-notes-lbl" style="margin-top:3px">Notes</div><div>${esc(c.todo)}</div>`:''}
     </div>`:'';
 
   // modules: view = active pills only; edit = all toggles
   const activeModsDisplay=c.modules.length
-    ?c.modules.map(m=>`<span class="mod on">${m}</span>`).join('')
+    ?c.modules.map(m=>`<span class="mod on">${esc(m)}</span>`).join('')
     :`<span style="font-size:11px;color:var(--text-3)">None</span>`;
-  const allModToggles=ALL_MODS.map(m=>`<label class="mod-toggle${c.modules.includes(m)?' on':''}" data-mod="${m}"><input type="checkbox"${c.modules.includes(m)?' checked':''} onchange="tModFld(${c.id},'${m}',this.checked)">${m}</label>`).join('');
+  const allModToggles=ALL_MODS.map(m=>`<label class="mod-toggle${c.modules.includes(m)?' on':''}" data-mod="${esc(m)}"><input type="checkbox"${c.modules.includes(m)?' checked':''} onchange="tModFld(${c.id},this.closest('label').dataset.mod,this.checked)">${esc(m)}</label>`).join('');
 
-  return `<div class="client-row" data-id="${c.id}" data-status="${c.status}">
+  return `<div class="client-row" data-id="${c.id}" data-status="${esc(c.status)}">
     <div class="row-header" onclick="toggle(${c.id})">
       <div class="rh-left">
-        <div class="rh-name" title="${c.comment||''}">${c.name}${contactLine?`<span class="rh-contact" style="font-size:11px;font-weight:400;color:var(--text-3);margin-left:8px">👤 ${c.contact}</span>`:''}${c.comment?`<span class="rh-note">· ${c.comment}</span>`:''}</div>
+        <div class="rh-name" title="${esc(c.comment||'')}">${esc(c.name)}${contactLine?`<span class="rh-contact" style="font-size:11px;font-weight:400;color:var(--text-3);margin-left:8px">👤 ${esc(c.contact)}</span>`:''}${c.comment?`<span class="rh-note">· ${esc(c.comment)}</span>`:''}</div>
         <div class="rh-sub-bar">${gradeOnRow}${progressBar}</div>
       </div>
       ${gradeOnRow}
       ${progressBar}
       <div class="rh-modules">${mods}</div>
-      <span class="rh-mgr">${c.mgr}</span>
-      ${c.implementor?`<span class="rh-impl">${c.implementor}</span>`:''}
-      <span class="rh-status ${sc}">${c.status}</span>
+      <span class="rh-mgr">${esc(c.mgr)}</span>
+      ${c.implementor?`<span class="rh-impl">${esc(c.implementor)}</span>`:''}
+      <span class="rh-status ${sc}">${esc(c.status)}</span>
       <span class="chevron">▼</span>
     </div>
     ${notesForPdf}
@@ -2394,7 +2415,7 @@ function buildRow(c){
       <div class="xgrid">
         <div>
           <div class="xlbl">Company name</div>
-          <input type="text" class="xinput" value="${c.name.replace(/"/g,'&quot;')}" placeholder="Company Ltd" onchange="fld(${c.id},'name',this.value)">
+          <input type="text" class="xinput" value="${esc(c.name)}" placeholder="Company Ltd" onchange="fld(${c.id},'name',this.value)">
         </div>
         <div>
           <div class="xlbl">Client ID</div>
@@ -2403,12 +2424,12 @@ function buildRow(c){
         <div>
           <div class="xlbl">Status</div>
           <select class="xsel" onchange="fld(${c.id},'status',this.value)">
-            ${S_ORDER.map(s=>`<option${c.status===s?' selected':''}>${s}</option>`).join('')}
+            ${S_ORDER.map(s=>`<option${c.status===s?' selected':''}>${esc(s)}</option>`).join('')}
           </select>
         </div>
         <div>
           <div class="xlbl">Main contact</div>
-          <input type="text" class="xinput" value="${(c.contact||'').replace(/"/g,'&quot;')}" placeholder="Full name" onchange="fld(${c.id},'contact',this.value)">
+          <input type="text" class="xinput" value="${esc(c.contact||'')}" placeholder="Full name" onchange="fld(${c.id},'contact',this.value)">
         </div>
         <div>
           <div class="xlbl">Client email</div>
@@ -2668,9 +2689,11 @@ function saveCommentEdit(id,idx){
 }
 function deleteComment(id,idx){
   const c=clients.find(x=>x.id===id);if(!c)return;
-  const pwd=prompt('Enter password to delete this comment:');
-  if(pwd===null)return;
-  if(pwd!=='0000'){toast('Incorrect password.');return;}
+  const entry=c.commentLog[idx];if(!entry)return;
+  if(!confirm('Delete this comment?\n\nIt can be restored from Settings → Deleted items.'))return;
+  sb.from('deleted_items').insert({kind:'comment',label:c.name,data:{client_id:c.id,entry}})
+    .then(({error})=>{if(error)console.error('Comment backup error:',error);});
+  audit('Delete',c.name,'Comment deleted: "'+String(entry.text||'').slice(0,120)+'"');
   c.commentLog.splice(idx,1);
   c.comment=c.commentLog.length?c.commentLog[0].text:'';
   delete clogEdit[id+'-'+idx];
@@ -2694,7 +2717,7 @@ function clearReminder(id,type){
     }
     c.nextFollowupDate='';
   }
-  save();
+  save(id);
   const was=expanded.has(id);render();if(was)expanded.add(id);
   buildVatBanner();buildStkBanner();
 }
@@ -2718,7 +2741,7 @@ function setGrd(id,v){
   const old=c.grade||0;
   c.grade=v;
   audit('Edit',c.name,'Grade: "'+old+'" → "'+v+'"');
-  save();
+  save(id);
   // re-render so both row header stars AND expand panel stars update
   const was=expanded.has(id);render();if(was)expanded.add(id);
   toast('Grade saved.');
@@ -2730,20 +2753,20 @@ function tModFld(id,m,on){
   else c.modules=c.modules.filter(x=>x!==m);
   audit('Edit',c.name,'Modules: '+(on?'added':'removed')+' "'+m+'"');
   _pushSystemLog(c,'Modules: '+(on?'added':'removed')+' "'+m+'"');
-  save();
+  save(id);
   // update the mod-toggle visual without full re-render
-  const lbl=document.querySelector(`#mod-edit-${id} .mod-toggle[data-mod="${m}"]`);
+  const lbl=document.querySelector(`#mod-edit-${id} .mod-toggle[data-mod="${CSS.escape(m)}"]`);
   if(lbl)lbl.classList.toggle('on',on);
   // update the row header module pills quietly
   const rhMods=document.querySelector(`.client-row[data-id="${id}"] .rh-modules`);
-  if(rhMods)rhMods.innerHTML=ALL_MODS.filter(x=>c.modules.includes(x)).map(x=>`<span class="mod on">${x}</span>`).join('');
+  if(rhMods)rhMods.innerHTML=ALL_MODS.filter(x=>c.modules.includes(x)).map(x=>`<span class="mod on">${esc(x)}</span>`).join('');
   // update mod-view (collapsed view)
   const mv=document.getElementById('mod-view-'+id);
-  if(mv)mv.innerHTML=c.modules.length?c.modules.map(x=>`<span class="mod on">${x}</span>`).join(''):`<span style="font-size:11px;color:var(--text-3)">None</span>`;
+  if(mv)mv.innerHTML=c.modules.length?c.modules.map(x=>`<span class="mod on">${esc(x)}</span>`).join(''):`<span style="font-size:11px;color:var(--text-3)">None</span>`;
 }
 function tMtg(id,on){
   const c=clients.find(x=>x.id===id);if(!c)return;
-  c.mtgSet=on;save();
+  c.mtgSet=on;save(id);
   const di=document.getElementById('md-'+id);if(di)di.disabled=!on;
   const was=expanded.has(id);render();if(was)expanded.add(id);
 }
@@ -2751,7 +2774,7 @@ function tLiveDate(id,on){
   const c=clients.find(x=>x.id===id);if(!c)return;
   if(!on){
     audit('Edit',c.name,'Live Date: "'+( c.liveDate||'(empty)')+'" → "(empty)"');
-    c.liveDate='';save();
+    c.liveDate='';save(id);
   }
   const di=document.getElementById('ld-'+id);
   if(di){di.disabled=!on;if(!on)di.value='';}
@@ -2769,7 +2792,7 @@ function toggleModEdit(id){
 function updateProgress(id,val,slider){
   const c=clients.find(x=>x.id===id);if(!c)return;
   c.progress=parseInt(val);
-  save();
+  save(id);
   const pct=c.progress;
   const color=pct===100?'#1e3a6e':pct>=67?'#4ade80':pct>=34?'#f59e0b':'#f87171';
   // update label
@@ -2790,15 +2813,22 @@ function auditProgress(id,val){
 }
 
 async function delClient(id){
-  const c=clients.find(x=>x.id===id);
-  const pwd=prompt(`Enter password to delete "${c.name}":`);
-  if(pwd===null)return;
-  if(pwd!=='0000'){toast('Incorrect password.');return;}
+  const c=clients.find(x=>x.id===id);if(!c)return;
+  if(!confirm(`Delete "${c.name}"?\n\nIts tasks are deleted too. Everything can be restored from Settings → Deleted items.`))return;
   audit('Delete',c.name,'Client deleted');
-  clients=clients.filter(x=>x.id!==id);expanded.delete(id);render();toast('Client deleted.');
+  clients=clients.filter(x=>x.id!==id);expanded.delete(id);render();buildVatBanner();buildStkBanner();
   const {error}=await sb.from('clients').delete().eq('id',id);
-  if(error){console.error('Delete error:',error);setSyncStatus('err','Delete failed');}
-  else setSyncStatus('ok','Supabase ✓');
+  if(error){
+    console.error('Delete error:',error);setSyncStatus('err','Delete failed');
+    toast('Delete failed: '+(error.message||'unknown error'));load();return;
+  }
+  setSyncStatus('ok','Supabase ✓');
+  if(window.reloadTasks)window.reloadTasks();
+  toastAction(`"${c.name}" deleted.`,'Undo',async()=>{
+    const {data}=await sb.from('deleted_items').select('id').eq('kind','client').eq('data->client->>id',String(id))
+      .is('restored_at',null).order('deleted_at',{ascending:false}).limit(1);
+    if(data&&data[0])restoreDeleted(data[0].id);else toast('Backup not found — see Settings → Deleted items.');
+  });
 }
 
 /* ── VAT REPORT ── */
@@ -2833,7 +2863,7 @@ function openVatReport(){
     implFilter?`⚑ VAT Report — ${implFilter.join(', ')}`:'⚑ VAT Training Report';
 
   function nameCell(c){
-    return `<td><input type="text" value="${c.name.replace(/"/g,'&quot;')}"
+    return `<td><input type="text" value="${esc(c.name)}"
       style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;border:none;border-bottom:1px solid transparent;background:transparent;outline:none;width:100%;color:var(--text);padding:0"
       onmouseover="this.style.borderBottomColor='var(--border-md)'"
       onmouseout="this.style.borderBottomColor='transparent'"
@@ -2851,14 +2881,14 @@ function openVatReport(){
       <tbody>${list.map(c=>{
         const isToday=c.vatDate===todayISO;
         const dateCell=showDate?`<td style="font-weight:500;color:${c.vatDate<todayISO?'#a32d2d':'#1d4ed8'}">${isToday?'<strong>TODAY</strong>':fmt(c.vatDate)}</td>`:'';
-        const implCell=showImpl?`<td>${c.implementor?`<span class="rh-impl">${c.implementor}</span>`:'—'}</td>`:'';
-        return `<tr>${nameCell(c)}<td>${c.contact||'—'}</td><td><span class="rh-mgr">${c.mgr}</span></td>${implCell}<td>${c.city}</td><td><span class="rh-status s-${c.status.replace(/ /g,'-')}">${c.status}</span></td>${dateCell}</tr>`;
+        const implCell=showImpl?`<td>${c.implementor?`<span class="rh-impl">${esc(c.implementor)}</span>`:'—'}</td>`:'';
+        return `<tr>${nameCell(c)}<td>${esc(c.contact||'—')}</td><td><span class="rh-mgr">${esc(c.mgr)}</span></td>${implCell}<td>${esc(c.city)}</td><td><span class="rh-status s-${String(c.status||'').replace(/[^A-Za-z0-9-]/g,'-')}">${esc(c.status)}</span></td>${dateCell}</tr>`;
       }).join('')}</tbody>
     </table>`;
   }
 
   let html=`<div class="vat-summary">`;
-  if(implFilter) html+=`<span class="vat-pill" style="background:#fff0e6;color:#92400e;border:1px solid #fbbf8a">👤 ${implFilter.join(', ')}</span>`;
+  if(implFilter) html+=`<span class="vat-pill" style="background:#fff0e6;color:#92400e;border:1px solid #fbbf8a">👤 ${esc(implFilter.join(', '))}</span>`;
   html+=`<span class="vat-pill" style="background:#fff3cd;color:#856404">${thisWeek.length} this week</span>
     <span class="vat-pill vp-pending">${previous.length} overdue</span>
     <span class="vat-pill" style="background:#e8f0fe;color:#1d4ed8">${next.length} upcoming</span>
@@ -2873,8 +2903,8 @@ function openVatReport(){
     <table class="vat-report-table">
       <thead><tr><th>Client</th><th>Contact</th><th>Manager</th>${showImpl?'<th>Implementor</th>':''}<th>City</th><th>Call date</th></tr></thead>
       <tbody>${done.map(c=>{
-        const implCell=showImpl?`<td>${c.implementor?`<span class="rh-impl">${c.implementor}</span>`:'—'}</td>`:'';
-        return `<tr>${nameCell(c)}<td>${c.contact||'—'}</td><td><span class="rh-mgr">${c.mgr}</span></td>${implCell}<td>${c.city}</td><td class="vr-done">✓ ${fmt(c.vatDate)||'—'}</td></tr>`;
+        const implCell=showImpl?`<td>${c.implementor?`<span class="rh-impl">${esc(c.implementor)}</span>`:'—'}</td>`:'';
+        return `<tr>${nameCell(c)}<td>${esc(c.contact||'—')}</td><td><span class="rh-mgr">${esc(c.mgr)}</span></td>${implCell}<td>${esc(c.city)}</td><td class="vr-done">✓ ${fmt(c.vatDate)||'—'}</td></tr>`;
       }).join('')}</tbody>
     </table>`;
   }
@@ -2887,7 +2917,7 @@ function openVatReport(){
 
 function printVatReport(){
   const body=document.getElementById('vat-report-body').innerHTML;
-  const w=window.open('','_blank');
+  const w=window.open('','_blank');if(!w)return;try{w.opener=null;}catch(e){}
   w.document.write(`<!DOCTYPE html><html><head><title>VAT Training Report</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
@@ -2921,7 +2951,7 @@ function printVatReport(){
 
 /* ── IMPLEMENTORS ── */
 function implOptions(selected){
-  return `<option value="">— None —</option>`+[...implementors].sort((a,b)=>a.localeCompare(b)).map(i=>`<option${i===selected?' selected':''}>${i}</option>`).join('');
+  return `<option value="">— None —</option>`+[...implementors].sort((a,b)=>a.localeCompare(b)).map(i=>`<option value="${esc(i)}"${i===selected?' selected':''}>${esc(i)}</option>`).join('');
 }
 function populateImplSelects(){
   document.querySelectorAll('select.impl-sel').forEach(s=>{
@@ -2975,17 +3005,20 @@ async function removeImpl(i){
   if(!name)return;
   const assigned=clients.filter(c=>c.implementor===name).length;
   const msg=assigned
-    ? `Remove implementor "${name}"?\n\n${assigned} client${assigned!==1?'s':''} ${assigned!==1?'are':'is'} assigned to them and will be left with no implementor.\n\nThis cannot be undone.`
-    : `Remove implementor "${name}"?\n\nThis cannot be undone.`;
-  if(!confirm(msg))return;
-  const pwd=prompt('Enter the delete password to confirm:');
-  if(pwd===null)return;
-  if(pwd!=='0000'){toast('Wrong password — implementor not removed.');return;}
+    ? `Remove implementor "${name}"?\n\n${assigned} client${assigned!==1?'s':''} ${assigned!==1?'are':'is'} assigned to them and will be left with no implementor.`
+    : `Remove implementor "${name}"?`;
+  if(!confirm(msg+'\n\nIt can be restored from Settings → Deleted items.'))return;
   const {error}=await sb.from('implementors').delete().eq('name',name);
   if(error){toast('Error: '+error.message);return;}
+  audit('Delete',name,'Implementor removed');
   implementors.splice(i,1);
+  const ids=clients.filter(c=>c.implementor===name).map(c=>c.id);
   clients.forEach(c=>{if(c.implementor===name)c.implementor='';});
-  saveNow();render();renderImplList();populateImplFilter();
+  if(ids.length){
+    const {error:uErr}=await sb.from('clients').update({implementor:''}).in('id',ids);
+    if(uErr){console.error('Unassign error:',uErr);setSyncStatus('err','Save failed');}
+  }
+  render();renderImplList();populateImplFilter();
   toast(`"${name}" removed.`);
 }
 
@@ -3002,7 +3035,7 @@ function openAdd(){
   if(mImpl)mImpl.innerHTML=implOptions(defImpl);
   // populate module checkboxes dynamically
   const mc=document.getElementById('mods-check');
-  if(mc){mc.innerHTML=ALL_MODS.map(m=>`<label onclick="tMod(this)"><input type="checkbox" value="${m}"> ${m}</label>`).join('');}
+  if(mc){mc.innerHTML=ALL_MODS.map(m=>`<label onclick="tMod(this)"><input type="checkbox" value="${esc(m)}"> ${esc(m)}</label>`).join('');}
   document.querySelectorAll('.mods-check label').forEach(l=>{l.classList.remove('checked');});
   setMG(0);
   document.getElementById('add-modal').classList.add('open');
@@ -3114,9 +3147,9 @@ function buildStkBanner(){
     const dayName=d.toLocaleDateString('en-GB',{weekday:'short'});
     const dateShort=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
     const label=isToday?'TODAY':isOverdue?'OVERDUE · '+dateShort:dayName+' '+dateShort;
-    const implTag=c.implementor?`<span style="font-size:10px;opacity:.75"> · ${c.implementor}</span>`:'';
+    const implTag=c.implementor?`<span style="font-size:10px;opacity:.75"> · ${esc(c.implementor)}</span>`:'';
     return `<span class="stk-chip${isToday?' today':isOverdue?' overdue':''}" onclick="scrollToClient(${c.id})" title="Click to jump to client">
-      <span class="vc-name">${c.name}${implTag}</span>
+      <span class="vc-name">${esc(c.name)}${implTag}</span>
       <span class="vc-date">${label}</span>
     </span>`;
   }).join('');
@@ -3172,7 +3205,7 @@ function openStkReport(){
     implFilter?`📦 Stock Take Report — ${implFilter.join(', ')}`:'📦 Stock Take Report';
 
   function nameCell(c){
-    return `<td><input type="text" value="${c.name.replace(/"/g,'&quot;')}"
+    return `<td><input type="text" value="${esc(c.name)}"
       style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;border:none;border-bottom:1px solid transparent;background:transparent;outline:none;width:100%;color:var(--text);padding:0"
       onmouseover="this.style.borderBottomColor='var(--border-md)'"
       onmouseout="this.style.borderBottomColor='transparent'"
@@ -3185,20 +3218,20 @@ function openStkReport(){
   function section(title,color,bg,list,showDate=true){
     if(!list.length)return'';
     const implCol=showImpl?'<th>Implementor</th>':'';
-    const implColData=c=>showImpl?`<td>${c.implementor?`<span class="rh-impl">${c.implementor}</span>`:'—'}</td>`:'';
+    const implColData=c=>showImpl?`<td>${c.implementor?`<span class="rh-impl">${esc(c.implementor)}</span>`:'—'}</td>`:'';
     return `<div style="font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:${color};background:${bg};border-radius:6px;padding:4px 10px;margin:.85rem 0 .4rem;display:inline-block">${title} (${list.length})</div>
     <table class="vat-report-table">
       <thead><tr><th>Client</th><th>Contact</th><th>Manager</th>${implCol}<th>City</th><th>Status</th>${showDate?'<th>Reminder date</th>':''}</tr></thead>
       <tbody>${list.map(c=>{
         const isToday=c.stkDate===todayISO;
         const dateCell=showDate?`<td style="font-weight:500;color:${c.stkDate<todayISO?'#7a6500':'#1d4ed8'}">${isToday?'<strong>TODAY</strong>':fmt(c.stkDate)}</td>`:'';
-        return `<tr>${nameCell(c)}<td>${c.contact||'—'}</td><td><span class="rh-mgr">${c.mgr}</span></td>${implColData(c)}<td>${c.city}</td><td><span class="rh-status s-${c.status.replace(/ /g,'-')}">${c.status}</span></td>${dateCell}</tr>`;
+        return `<tr>${nameCell(c)}<td>${esc(c.contact||'—')}</td><td><span class="rh-mgr">${esc(c.mgr)}</span></td>${implColData(c)}<td>${esc(c.city)}</td><td><span class="rh-status s-${String(c.status||'').replace(/[^A-Za-z0-9-]/g,'-')}">${esc(c.status)}</span></td>${dateCell}</tr>`;
       }).join('')}</tbody>
     </table>`;
   }
 
   let html=`<div class="vat-summary">`;
-  if(implFilter) html+=`<span class="vat-pill" style="background:#fff0e6;color:#92400e;border:1px solid #fbbf8a">👤 ${implFilter.join(', ')}</span>`;
+  if(implFilter) html+=`<span class="vat-pill" style="background:#fff0e6;color:#92400e;border:1px solid #fbbf8a">👤 ${esc(implFilter.join(', '))}</span>`;
   html+=`<span class="vat-pill" style="background:#fef9c3;color:#7a6500">${thisWeek.length} this week</span>
     <span class="vat-pill" style="background:#fef3c7;color:#92400e">${previous.length} overdue</span>
     <span class="vat-pill" style="background:#e8f0fe;color:#1d4ed8">${next.length} upcoming</span>
@@ -3210,13 +3243,13 @@ function openStkReport(){
   html+=section('Upcoming','#1d4ed8','#e8f0fe',next);
   if(done.length){
     const implCol=showImpl?'<th>Implementor</th>':'';
-    const implColData=c=>showImpl?`<td>${c.implementor?`<span class="rh-impl">${c.implementor}</span>`:'—'}</td>`:'';
+    const implColData=c=>showImpl?`<td>${c.implementor?`<span class="rh-impl">${esc(c.implementor)}</span>`:'—'}</td>`:'';
     html+=`<div style="font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#1e3a6e;background:#e8eef8;border-radius:6px;padding:4px 10px;margin:.85rem 0 .4rem;display:inline-block">Completed (${done.length})</div>
     <table class="vat-report-table">
       <thead><tr><th>Client</th><th>Contact</th><th>Manager</th>${implCol}<th>City</th><th>Date</th></tr></thead>
       <tbody>${done.map(c=>{
-        const implColDataRow=showImpl?`<td>${c.implementor?`<span class="rh-impl">${c.implementor}</span>`:'—'}</td>`:'';
-        return `<tr>${nameCell(c)}<td>${c.contact||'—'}</td><td><span class="rh-mgr">${c.mgr}</span></td>${implColDataRow}<td>${c.city}</td><td class="vr-done">✓ ${fmt(c.stkDate)||'—'}</td></tr>`;
+        const implColDataRow=showImpl?`<td>${c.implementor?`<span class="rh-impl">${esc(c.implementor)}</span>`:'—'}</td>`:'';
+        return `<tr>${nameCell(c)}<td>${esc(c.contact||'—')}</td><td><span class="rh-mgr">${esc(c.mgr)}</span></td>${implColDataRow}<td>${esc(c.city)}</td><td class="vr-done">✓ ${fmt(c.stkDate)||'—'}</td></tr>`;
       }).join('')}</tbody>
     </table>`;
   }
@@ -3230,8 +3263,8 @@ function openStkReport(){
 function printStkReport(){
   const body=document.getElementById('stk-report-body').innerHTML;
   const title=document.getElementById('stk-modal-title').textContent;
-  const w=window.open('','_blank');
-  w.document.write(`<!DOCTYPE html><html><head><title>${title}</title>
+  const w=window.open('','_blank');if(!w)return;try{w.opener=null;}catch(e){}
+  w.document.write(`<!DOCTYPE html><html><head><title>${esc(title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     *{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -3253,7 +3286,7 @@ function printStkReport(){
     .s-Active{background:linear-gradient(135deg,#e0eaff,#eef1f8);color:#1e3a6e;border:1px solid rgba(30,58,110,.15)}.s-Dormant{background:linear-gradient(135deg,#fef3c7,#fdf0db);color:#92400e;border:1px solid rgba(146,64,14,.15)}.s-Pending{background:#dbeeff;color:#1d4ed8}.s-Pending-Follow-Up{background:linear-gradient(135deg,#ede9fe,#f5f3ff);color:#5b21b6;border:1px solid rgba(91,33,182,.15)}.s-Completed{background:linear-gradient(135deg,#d1fae5,#ecfdf5);color:#065f46;border:1px solid rgba(6,95,70,.15)}.s-Not-started{background:#f1f5f9;color:#64748b;border:1px solid rgba(100,116,139,.15)}
     @media print{*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
   </style></head><body>
-  <h1>${title}</h1>
+  <h1>${esc(title)}</h1>
   <div class="sub">Generated: ${new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'})}</div>
   ${body}
   <script>setTimeout(()=>window.print(),300)<\/script>
@@ -3301,9 +3334,9 @@ function buildVatBanner(){
     const dayName=d.toLocaleDateString('en-GB',{weekday:'short'});
     const dateShort=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
     const label=isToday?'TODAY':isOverdue?'OVERDUE · '+dateShort:dayName+' '+dateShort;
-    const implTag=c.implementor?`<span style="font-size:10px;opacity:.75"> · ${c.implementor}</span>`:'';
+    const implTag=c.implementor?`<span style="font-size:10px;opacity:.75"> · ${esc(c.implementor)}</span>`:'';
     return `<span class="vat-chip${isToday?' today':isOverdue?' overdue':''}" onclick="scrollToClient(${c.id})" title="Click to jump to client">
-      <span class="vc-name">${c.name}${implTag}</span>
+      <span class="vc-name">${esc(c.name)}${implTag}</span>
       <span class="vc-date">${label}</span>
     </span>`;
   }).join('');
@@ -3520,7 +3553,7 @@ function renderHomeDashboard(){
     <div class="hv-card-hdr"><div><div class="hv-card-title">My Clients</div>
       <div style="font-size:10px;color:var(--text-3);margin-top:2px">${myImpl?'Click a status to see those clients':'No implementor is linked to your account yet.'}</div></div>
       ${myImpl?`<button class="hv-card-link" onclick="goMyClients()">View all →</button>`:''}</div>
-    ${myStatus.length?myStatus.map(x=>`<div class="hv-wl-row" onclick="goClients({impl:'${esc(myImpl)}',status:'${x.st}'})">
+    ${myStatus.length?myStatus.map(x=>`<div class="hv-wl-row" data-impl="${esc(myImpl)}" data-st="${esc(x.st)}" onclick="goClients({impl:this.dataset.impl,status:this.dataset.st})">
       <div class="hv-wl-av" style="background:${wlColors[x.st]}">${x.n}</div><div class="hv-wl-name" style="min-width:130px">${x.st}</div>
       <div class="hv-wl-track"><div class="hv-wl-seg" style="width:${x.n/Math.max(...myStatus.map(y=>y.n))*100}%;background:${wlColors[x.st]}"></div></div>
       <div class="hv-wl-arrow">→</div></div>`).join('')+(myDone?`<div style="font-size:11px;color:#1e3a6e;font-weight:600;padding:.4rem 0 0">✓ ${myDone} completed</div>`:''):(myImpl?'<div style="font-size:13px;color:var(--text-3);padding:.25rem 0">No clients assigned to you yet.</div>':'')}
@@ -3618,14 +3651,14 @@ function renderHomeDashboard(){
           const tip=`${s}: ${n} client${n!==1?'s':''}`;
           return`<div class="hv-wl-seg" style="width:${n/maxWl*100}%;background:${wlColors[s]}"
             onmouseenter="wlTipShow('${tip}',event)" onmousemove="wlTipMove(event)" onmouseleave="wlTipHide()"
-            onclick="event.stopPropagation();wlTipHide();goClients({impl:'${esc(im.name)}',status:'${s}'})"></div>`;
+            onclick="event.stopPropagation();wlTipHide();goClients({impl:this.closest('.hv-wl-row').dataset.impl,status:'${s}'})"></div>`;
         }).join('');
-        return`<div class="hv-wl-row" onclick="goClients({impl:'${esc(im.name)}'})">
+        return`<div class="hv-wl-row" data-impl="${esc(im.name)}" onclick="goClients({impl:this.dataset.impl})">
           <div class="hv-wl-av" style="background:${im.color}">${im.name.slice(0,2).toUpperCase()}</div>
           <div class="hv-wl-name">${esc(displayName)}${im.isMe?'<span class="hv-pc-you" style="margin-left:4px">you</span>':''}</div>
           <div class="hv-wl-track" style="animation-delay:${idx*0.07}s">${segs}</div>
           <div class="hv-wl-count">${im.active}</div>
-          ${im.fu?`<div class="hv-wl-fu" onclick="event.stopPropagation();goClients({impl:'${esc(im.name)}',fu:true})" title="${im.fu} follow-up${im.fu!==1?'s':''} due">📞 ${im.fu}</div>`:''}
+          ${im.fu?`<div class="hv-wl-fu" onclick="event.stopPropagation();goClients({impl:this.closest('.hv-wl-row').dataset.impl,fu:true})" title="${im.fu} follow-up${im.fu!==1?'s':''} due">📞 ${im.fu}</div>`:''}
           ${im.overdue?`<div class="hv-wl-od">⚠ ${im.overdue}</div>`:''}
           ${im.completed?`<div class="hv-wl-done">✓ ${im.completed}</div>`:''}
           <div class="hv-wl-arrow">→</div>
@@ -3660,14 +3693,14 @@ function renderHomeDashboard(){
           const tip=`${s}: ${n} client${n!==1?'s':''}`;
           return`<div class="hv-wl-seg" style="width:${n/maxWl2*100}%;background:${wlColors[s]}"
             onmouseenter="wlTipShow('${tip}',event)" onmousemove="wlTipMove(event)" onmouseleave="wlTipHide()"
-            onclick="event.stopPropagation();wlTipHide();goClients({mgr:'${esc(mg.m)}',status:'${s}'})"></div>`;
+            onclick="event.stopPropagation();wlTipHide();goClients({mgr:this.closest('.hv-wl-row').dataset.mgr,status:'${s}'})"></div>`;
         }).join('');
-        return`<div class="hv-wl-row" onclick="goClients({mgr:'${esc(mg.m)}'})">
+        return`<div class="hv-wl-row" data-mgr="${esc(mg.m)}" onclick="goClients({mgr:this.dataset.mgr})">
           <div class="hv-wl-av" style="background:${mg.color}">${esc(mg.m)}</div>
           <div class="hv-wl-name">${esc(mg.m)}</div>
           <div class="hv-wl-track" style="animation-delay:${idx*0.07}s">${segs}</div>
           <div class="hv-wl-count">${mg.active}</div>
-          ${mg.fu?`<div class="hv-wl-fu" onclick="event.stopPropagation();goClients({mgr:'${esc(mg.m)}',fu:true})" title="${mg.fu} follow-up${mg.fu!==1?'s':''} due">📞 ${mg.fu}</div>`:''}
+          ${mg.fu?`<div class="hv-wl-fu" onclick="event.stopPropagation();goClients({mgr:this.closest('.hv-wl-row').dataset.mgr,fu:true})" title="${mg.fu} follow-up${mg.fu!==1?'s':''} due">📞 ${mg.fu}</div>`:''}
           ${mg.overdue?`<div class="hv-wl-od">⚠ ${mg.overdue}</div>`:''}
           ${mg.completed?`<div class="hv-wl-done">✓ ${mg.completed}</div>`:''}
           <div class="hv-wl-arrow">→</div>
@@ -3684,7 +3717,7 @@ function renderHomeDashboard(){
     </div>
     <div class="hv-upcoming-list">
       ${events.length?events.slice(0,10).map(ev=>`
-        <div class="hv-event" onclick="goClients({impl:'${esc(ev.impl)}'})">
+        <div class="hv-event" data-impl="${esc(ev.impl)}" onclick="goClients({impl:this.dataset.impl})">
           <div class="hv-event-date">${fmtD(ev.date)}</div>
           <div class="hv-event-badge" style="background:${evBadge[ev.type].bg};color:${evBadge[ev.type].color}">${evBadge[ev.type].lbl}</div>
           <div class="hv-event-client">${esc(ev.client)}</div>
@@ -3743,14 +3776,14 @@ function renderDashboard(){
   if(selImpls.size>0) activeFilters.push('Implementor: '+[...selImpls].join(', '));
   if(selMods.size>0) activeFilters.push('Module: '+[...selMods].join(', '));
   const filterNote=activeFilters.length>0
-    ? '<div style="font-size:11px;color:var(--text-2);margin-bottom:.85rem;padding:.45rem .75rem;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border-md)">🔍 Showing <strong>'+total+'</strong> of <strong>'+clients.length+'</strong> clients · '+activeFilters.join(' · ')+'</div>'
+    ? '<div style="font-size:11px;color:var(--text-2);margin-bottom:.85rem;padding:.45rem .75rem;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border-md)">🔍 Showing <strong>'+total+'</strong> of <strong>'+clients.length+'</strong> clients · '+activeFilters.map(esc).join(' · ')+'</div>'
     : '';
 
   function bar(label,val,max,color){
     color=color||'var(--accent)';
     const pct=max>0?Math.round(val/max*100):0;
     return '<div class="dash-bar-row">'
-      +'<div class="dash-bar-label" title="'+label+'">'+label+'</div>'
+      +'<div class="dash-bar-label" title="'+esc(label)+'">'+esc(label)+'</div>'
       +'<div class="dash-bar-track"><div class="dash-bar-fill" style="width:'+pct+'%;background:'+color+'"></div></div>'
       +'<div class="dash-bar-val">'+val+'</div></div>';
   }
@@ -3809,9 +3842,9 @@ function renderDashboard(){
       +'</tr></thead><tbody>';
     goingLive.forEach(function(c){
       html+='<tr style="border-bottom:1px solid var(--border);cursor:pointer" onclick="setView(\'list\');scrollToClient('+c.id+')">'
-        +'<td style="padding:6px 8px;font-weight:500">'+c.name+'</td>'
-        +'<td style="padding:6px 8px"><span class="rh-status s-'+c.status.replace(/ /g,'-')+'">'+c.status+'</span></td>'
-        +'<td style="padding:6px 8px;color:var(--text-2)">'+(c.implementor||'—')+'</td>'
+        +'<td style="padding:6px 8px;font-weight:500">'+esc(c.name)+'</td>'
+        +'<td style="padding:6px 8px"><span class="rh-status s-'+String(c.status||'').replace(/[^A-Za-z0-9-]/g,'-')+'">'+esc(c.status)+'</span></td>'
+        +'<td style="padding:6px 8px;color:var(--text-2)">'+esc(c.implementor||'—')+'</td>'
         +'<td style="padding:6px 8px;font-weight:500;color:#1d4ed8">📅 '+fmt(c.liveDate)+'</td>'
         +'</tr>';
     });
@@ -3888,7 +3921,7 @@ function exportExcel(){
 }
 
 /* ── USERS PANEL ── */
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 let _umUsers=[];
 async function umAdmin(action,payload={}){
   const {data,error}=await sb.functions.invoke('admin-users',{body:{action,...payload}});
@@ -3952,8 +3985,8 @@ function umRenderTable(){
       <td style="padding:8px 8px">${badge}</td>
       <td style="padding:8px 8px;font-size:11px;color:var(--text-3);white-space:nowrap">${added}</td>
       <td style="padding:8px 4px;text-align:right;white-space:nowrap">
-        <button onclick="umOpenEdit('${esc(u.id)}')" title="Edit" style="background:none;border:1px solid var(--border-md);border-radius:5px;padding:2px 7px;cursor:pointer;font-size:12px;font-family:inherit;color:var(--text-2);margin-right:3px">✏️</button>
-        ${isMe?'':`<button onclick="umDelete('${esc(u.id)}','${esc(u.username)}')" title="Delete" style="background:none;border:1px solid #f7c1c1;border-radius:5px;padding:2px 7px;cursor:pointer;font-size:12px;font-family:inherit;color:#a32d2d">🗑</button>`}
+        <button data-uid="${esc(u.id)}" onclick="umOpenEdit(this.dataset.uid)" title="Edit" style="background:none;border:1px solid var(--border-md);border-radius:5px;padding:2px 7px;cursor:pointer;font-size:12px;font-family:inherit;color:var(--text-2);margin-right:3px">✏️</button>
+        ${isMe?'':`<button data-uid="${esc(u.id)}" data-uname="${esc(u.username)}" onclick="umDelete(this.dataset.uid,this.dataset.uname)" title="Delete" style="background:none;border:1px solid #f7c1c1;border-radius:5px;padding:2px 7px;cursor:pointer;font-size:12px;font-family:inherit;color:#a32d2d">🗑</button>`}
       </td></tr>`;
   }
   h+='</tbody></table></div>';
@@ -4059,7 +4092,7 @@ function openAuditTrail(){
   // populate user filter
   const users=[...new Set(auditLog.map(e=>e.user))].sort();
   const sel=document.getElementById('audit-f-user');
-  sel.innerHTML='<option value="">All users</option>'+users.map(u=>'<option>'+u+'</option>').join('');
+  sel.innerHTML='<option value="">All users</option>'+users.map(u=>'<option value="'+esc(u)+'">'+esc(u)+'</option>').join('');
   document.getElementById('audit-f-action').value='';
   document.getElementById('audit-f-search').value='';
   renderAuditTable();
@@ -4101,21 +4134,14 @@ function renderAuditTable(){
       }
       return '<tr style="border-bottom:1px solid var(--border)">'
         +'<td style="padding:5px 8px;color:var(--text-3);white-space:nowrap">'+when+'</td>'
-        +'<td style="padding:5px 8px;font-weight:500">'+e.user+'</td>'
-        +'<td style="padding:5px 8px"><span style="font-size:10px;padding:2px 7px;border-radius:99px;background:'+col+'22;color:'+col+';font-weight:600">'+e.action+'</span>'+(detail&&e.action!=='Edit'?'<br><span style="font-size:11px;color:var(--text-2)">'+detail+'</span>':e.action==='Edit'?'<br><span style="font-size:11px;color:var(--text-2)">'+detail+'</span>':'')+'</td>'
-        +'<td style="padding:5px 8px">'+e.target+'</td>'
-        +'<td style="padding:5px 8px;color:#a32d2d;font-size:11px">'+oldVal+'</td>'
-        +'<td style="padding:5px 8px;color:#1e3a6e;font-size:11px">'+newVal+'</td>'
+        +'<td style="padding:5px 8px;font-weight:500">'+esc(e.user)+'</td>'
+        +'<td style="padding:5px 8px"><span style="font-size:10px;padding:2px 7px;border-radius:99px;background:'+col+'22;color:'+col+';font-weight:600">'+esc(e.action)+'</span>'+(detail&&e.action!=='Edit'?'<br><span style="font-size:11px;color:var(--text-2)">'+esc(detail)+'</span>':e.action==='Edit'?'<br><span style="font-size:11px;color:var(--text-2)">'+esc(detail)+'</span>':'')+'</td>'
+        +'<td style="padding:5px 8px">'+esc(e.target)+'</td>'
+        +'<td style="padding:5px 8px;color:#a32d2d;font-size:11px">'+esc(oldVal)+'</td>'
+        +'<td style="padding:5px 8px;color:#1e3a6e;font-size:11px">'+esc(newVal)+'</td>'
         +'</tr>';
     }).join('')
     +'</tbody></table>';
-}
-async function resetAuditTrail(){
-  if(!confirm('Reset the entire audit trail? This cannot be undone.'))return;
-  auditLog=[];
-  await sb.from('audit_log').delete().not('ts','is',null);
-  renderAuditTable();
-  toast('Audit trail cleared.');
 }
 function exportAuditCSV(){
   const cols=['When','User','Action','Client','Detail'];
@@ -4165,7 +4191,8 @@ async function doLogin(){
 async function onAuthed(user){
   currentUser=(user.user_metadata&&user.user_metadata.username)||user.email.split('@')[0];
   currentFullName=(user.user_metadata&&user.user_metadata.full_name)||currentUser;
-  const role=(user.app_metadata&&user.app_metadata.role)||(user.user_metadata&&user.user_metadata.role)||'user';
+  // Role comes only from app_metadata (set by an admin); user_metadata can be edited by the user.
+  const role=(user.app_metadata&&user.app_metadata.role)||'user';
   isAdminUser=role==='admin';
   document.getElementById('login-screen').classList.add('hidden');
   const sm=document.getElementById('sidemenu-user');
@@ -4225,7 +4252,7 @@ function renderModsList(){
   if(!ALL_MODS.length){el.innerHTML='<div style="font-size:13px;color:var(--text-3)">No modules.</div>';return;}
   el.innerHTML=ALL_MODS.map((m,i)=>`
     <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
-      <span style="font-size:13px;font-weight:500">${m}</span>
+      <span style="font-size:13px;font-weight:500">${esc(m)}</span>
       <button onclick="removeMod(${i})" style="font-size:11px;padding:2px 8px;border:1px solid #f7c1c1;border-radius:5px;background:transparent;color:#a32d2d;cursor:pointer;font-family:'DM Sans',sans-serif">Remove</button>
     </div>`).join('');
 }
@@ -4241,17 +4268,60 @@ async function addMod(){
 }
 async function removeMod(i){
   const name=ALL_MODS[i];
-  const pwd=prompt(`Enter password to remove module "${name}":`);
-  if(pwd===null)return;
-  if(pwd!=='0000'){toast('Incorrect password.');return;}
+  const used=clients.filter(c=>(c.modules||[]).includes(name));
+  if(!confirm(`Remove module "${name}"?`+(used.length?`\n\nIt will be removed from ${used.length} client${used.length!==1?'s':''}.`:'')+'\n\nIt can be restored from Settings → Deleted items.'))return;
+  const {error}=await sb.from('modules').delete().eq('name',name);
+  if(error){toast('Error: '+error.message);return;}
+  audit('Delete',name,'Module removed');
   ALL_MODS.splice(i,1);
-  clients.forEach(c=>{c.modules=c.modules.filter(m=>m!==name);});
+  used.forEach(c=>{c.modules=c.modules.filter(m=>m!==name);});
   render();renderModsList();
   toast(`Module "${name}" removed.`);
-  await Promise.all([
-    sb.from('modules').delete().eq('name',name),
-    sb.from('clients').upsert(clients.map(clientToDb),{onConflict:'id'})
-  ]);
+  const res=await Promise.all(used.map(c=>sb.from('clients').update({modules:c.modules}).eq('id',c.id)));
+  if(res.some(r=>r.error)){console.error('Module unassign error',res.find(r=>r.error).error);setSyncStatus('err','Save failed');}
+}
+
+/* ── DELETED ITEMS (recycle bin) ── */
+const TRASH_KIND={client:'Client',implementor:'Implementor',module:'Module',comment:'Comment'};
+async function openTrash(){
+  document.getElementById('trash-modal').classList.add('open');
+  const el=document.getElementById('trash-list');
+  el.innerHTML='<div style="font-size:13px;color:var(--text-3);padding:.5rem">Loading…</div>';
+  const {data,error}=await sb.from('deleted_items').select('id,kind,label,data,deleted_by,deleted_at')
+    .is('restored_at',null).order('deleted_at',{ascending:false}).limit(200);
+  if(error){el.innerHTML='<div style="font-size:13px;color:#a32d2d;padding:.5rem">Could not load deleted items: '+esc(error.message||'')+'</div>';return;}
+  if(!data||!data.length){el.innerHTML='<div style="font-size:13px;color:var(--text-3);padding:.5rem">Nothing has been deleted.</div>';return;}
+  el.innerHTML=data.map(r=>{
+    const when=new Date(r.deleted_at).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    let extra='';
+    if(r.kind==='client'){const n=(r.data&&r.data.tasks||[]).length;if(n)extra=n+' task'+(n!==1?'s':'');}
+    if(r.kind==='comment'&&r.data&&r.data.entry)extra='“'+String(r.data.entry.text||'').slice(0,90)+'”';
+    if((r.kind==='implementor'||r.kind==='module')&&r.data&&r.data.client_ids&&r.data.client_ids.length)extra=r.data.client_ids.length+' client'+(r.data.client_ids.length!==1?'s':'');
+    return `<div class="trash-row">
+      <span class="trash-kind trash-${esc(r.kind)}">${esc(TRASH_KIND[r.kind]||r.kind)}</span>
+      <div class="trash-main"><div class="trash-label">${esc(r.label||'(no name)')}</div>
+        <div class="trash-meta">${esc(when)} · ${esc(r.deleted_by||'')}${extra?' · '+esc(extra):''}</div></div>
+      <button class="btn-outline trash-btn" data-id="${Number(r.id)}" onclick="restoreDeleted(+this.dataset.id,this)">Restore</button>
+    </div>`;
+  }).join('');
+}
+async function restoreDeleted(id,btn){
+  if(btn){btn.disabled=true;btn.textContent='Restoring…';}
+  const {data,error}=await sb.rpc('restore_deleted_item',{p_id:id});
+  if(error){
+    toast('Restore failed: '+(error.message||'unknown error'));
+    if(btn){btn.disabled=false;btn.textContent='Restore';}
+    return;
+  }
+  audit('Restore',String(data||''),'Restored from Deleted items');
+  toast(`"${data||'Item'}" restored.`);
+  await load();
+  if(typeof renderImplList==='function')try{renderImplList();}catch(e){}
+  if(typeof renderModsList==='function')try{renderModsList();}catch(e){}
+  if(typeof populateImplFilter==='function')try{populateImplFilter();}catch(e){}
+  if(window.reloadTasks)try{window.reloadTasks();}catch(e){}
+  const hv=document.getElementById('home-view');if(hv&&hv.classList.contains('active')&&typeof renderHomeDashboard==='function')renderHomeDashboard();
+  if(document.getElementById('trash-modal').classList.contains('open'))openTrash();
 }
 
 /* ── INIT ── */
@@ -4351,7 +4421,7 @@ const _isRecoveryLink=/type=recovery/.test(location.hash)||/[?&]code=/.test(loca
 <script src="ai-suggestions.js?v=final-20261021" defer></script>
 <script src="outlook-config.js?v=orders-20261012" defer></script>
 <script src="email-suggestions.js?v=final-20261021" defer></script>
-<script src="tasks.js?v=26" defer></script>
+<script src="tasks.js?v=27" defer></script>
 <script type="module" src="erp-discovery.js?v=app-theme-20261020"></script>
 </body>
 </html>

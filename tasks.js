@@ -21,7 +21,10 @@
   const root = () => document.getElementById('tasks-view');
   const clientName = id => id ? ((api().getClients().find(c => c.id === id) || {}).name || '—') : GENERAL;
   const people = () => api().getImplementors();
-  const checklistOf = t => Array.isArray(t.checklist) ? t.checklist : [];
+  const checklistOf = t => Array.isArray(t.checklist)
+    ? t.checklist.filter(x => x && typeof x === 'object')
+      .map((x, n) => ({ id: String(x.id ?? '').replace(/[^a-z0-9]/gi, '').slice(0, 24) || 'i' + n, text: String(x.text ?? '').slice(0, 300), done: !!x.done }))
+    : [];
   const newId = () => Math.random().toString(36).slice(2, 9);
 
   let tasks = [];
@@ -411,7 +414,7 @@
         <label class="tkd-sec"><span class="tkd-lbl">Description</span><textarea data-d="description" rows="4" placeholder="Add more details…">${esc(t.description || '')}</textarea></label>
         <div class="tkd-sec"><span class="tkd-lbl">Checklist ${cl.length ? `<b>${done}/${cl.length}</b>` : ''}</span>
           ${cl.length ? `<div class="tkd-prog"><i style="width:${pct}%"></i></div>` : ''}
-          <ul class="tkd-list">${cl.map(i => `<li data-ci="${i.id}"><input type="checkbox" data-d="ci-toggle" ${i.done ? 'checked' : ''}><span class="${i.done ? 'done' : ''}">${esc(i.text)}</span><button type="button" data-d="ci-del" aria-label="Remove item">×</button></li>`).join('')}</ul>
+          <ul class="tkd-list">${cl.map(i => `<li data-ci="${esc(i.id)}"><input type="checkbox" data-d="ci-toggle" ${i.done ? 'checked' : ''}><span class="${i.done ? 'done' : ''}">${esc(i.text)}</span><button type="button" data-d="ci-del" aria-label="Remove item">×</button></li>`).join('')}</ul>
           <input class="tkd-ci-add" data-d="ci-add" placeholder="Add an item and press Enter" autocomplete="off">
         </div>
       </div>
@@ -483,6 +486,11 @@
     document.getElementById('vbtn-tasks')?.classList.remove('active');
   };
   window.openTasksView = open;
+  window.reloadTasks = async function () {
+    await load();
+    const el = root(); if (el && el.style.display !== 'none') render();
+    if (window.fillClientTasks) window.fillClientTasks();
+  };
 
   /* ── per-client shortcut inside the expanded client card ── */
   let loadTried = false;
