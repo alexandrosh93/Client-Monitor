@@ -12,8 +12,10 @@ jobs:
     steps:
       - name: Ping Supabase
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            "https://gdyibhbznfywnilqpjvo.supabase.co/rest/v1/clients?select=id&limit=1" \
+          # Calls a tiny database function (the anonymous key has no table access).
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+            "https://gdyibhbznfywnilqpjvo.supabase.co/rest/v1/rpc/get_login_email" \
+            -H "Content-Type: application/json" -d '{"p_username":"keepalive-ping"}' \
             -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkeWliaGJ6bmZ5d25pbHFwanZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzOTM0OTQsImV4cCI6MjA5NDk2OTQ5NH0.wiyx0PBb3dtaH-kTpGVj68NWzeZpyVKWrD8XhWxftGQ" \
             -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkeWliaGJ6bmZ5d25pbHFwanZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzOTM0OTQsImV4cCI6MjA5NDk2OTQ5NH0.wiyx0PBb3dtaH-kTpGVj68NWzeZpyVKWrD8XhWxftGQ")
           echo "Supabase response: $STATUS"
