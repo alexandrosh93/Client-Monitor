@@ -12,12 +12,19 @@
 //      SMTP_USER     your email address e.g. reminders@premiersoft.com.cy
 //      SMTP_PASS     your email password
 //      FROM_EMAIL    reminders@premiersoft.com.cy
+//      CRON_SECRET   a long random string (e.g. from a password generator)
+//      ALLOWED_EMAIL_DOMAINS  premiersoft.com.cy   (comma-separated; reminders go only there)
 // 4. Schedule it: Supabase Dashboard → Database → Cron Jobs → New cron job
-//      Command:  SELECT net.http_post('YOUR_FUNCTION_URL', '{}', 'application/json');
+//      Command:  SELECT net.http_post(
+//                  url := 'YOUR_FUNCTION_URL',
+//                  body := '{}'::jsonb,
+//                  headers := jsonb_build_object('Content-Type','application/json','x-cron-secret','<CRON_SECRET>'));
 //      Schedule: 0 8 * * *   (every day at 8:00 AM)
+//    Requests without the right x-cron-secret header are rejected, so nobody else
+//    can trigger mass emails.
 // ══════════════════════════════════════════════════════
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.119.2';
 import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -27,8 +34,29 @@ const SMTP_PORT = Number(Deno.env.get('SMTP_PORT') ?? 587);
 const SMTP_USER = Deno.env.get('SMTP_USER')!;
 const SMTP_PASS = Deno.env.get('SMTP_PASS')!;
 const FROM_EMAIL = Deno.env.get('FROM_EMAIL') ?? SMTP_USER;
+const CRON_SECRET = Deno.env.get('CRON_SECRET') ?? '';
+const ALLOWED_DOMAINS = (Deno.env.get('ALLOWED_EMAIL_DOMAINS') ?? 'premiersoft.com.cy')
+  .split(',').map((d) => d.trim().toLowerCase()).filter(Boolean);
 
-Deno.serve(async () => {
+// HTML-escape everything that comes from the database.
+const h = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (ch) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] as string));
+const allowedRecipient = (email: string) => {
+  const e = email.trim().toLowerCase();
+  return /^[^\s@<>"',;]+@[^\s@<>"',;]+$/.test(e) && ALLOWED_DOMAINS.includes(e.split('@')[1]);
+};
+const sameSecret = (a: string, b: string) => {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+};
+
+Deno.serve(async (req) => {
+  if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+  if (!CRON_SECRET || !sameSecret(req.headers.get('x-cron-secret') ?? '', CRON_SECRET)) {
+    return new Response('Forbidden', { status: 403 });
+  }
   const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 
   const today = new Date();
@@ -50,7 +78,7 @@ Deno.serve(async () => {
   const { data: implRows } = await sb.from('implementors').select('name, email');
   const implEmail: Record<string, string> = {};
   for (const r of implRows ?? []) {
-    if (r.email) implEmail[r.name] = r.email;
+    if (r.email && allowedRecipient(r.email)) implEmail[r.name] = r.email.trim().toLowerCase();
   }
 
   // Load all clients
@@ -105,11 +133,11 @@ Deno.serve(async () => {
           <th style="padding:6px 8px">Status</th>
         </tr>
         ${rows.map(c => `<tr style="border-bottom:1px solid #eee">
-          <td style="padding:6px 8px;font-weight:600">${c.name}</td>
-          <td style="padding:6px 8px">${c.contact ?? '—'}</td>
-          <td style="padding:6px 8px;font-weight:700;color:${color}">${fmt(c[dateField])}</td>
-          <td style="padding:6px 8px">${c.city}</td>
-          <td style="padding:6px 8px">${c.status}</td>
+          <td style="padding:6px 8px;font-weight:600">${h(c.name)}</td>
+          <td style="padding:6px 8px">${h(c.contact || '—')}</td>
+          <td style="padding:6px 8px;font-weight:700;color:${color}">${h(fmt(c[dateField]))}</td>
+          <td style="padding:6px 8px">${h(c.city)}</td>
+          <td style="padding:6px 8px">${h(c.status)}</td>
         </tr>`).join('')}
       </table>`;
     }

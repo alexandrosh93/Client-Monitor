@@ -268,6 +268,8 @@ main{max-width:1400px;margin:0 auto;padding:1.25rem 1.1rem}
 /* TOAST */
 .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#1e3a6e,#2d52a0);color:#fff;font-size:13px;font-weight:500;padding:10px 22px;border-radius:99px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 4px 20px rgba(30,58,110,.4)}
 .toast.show{opacity:1}
+.admin-only{display:none}
+body.is-admin .admin-only{display:block}
 .trash-row{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--border)}
 .trash-row:last-child{border-bottom:none}
 .trash-kind{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:6px;background:#eef1f6;color:#475569;flex-shrink:0;min-width:78px;text-align:center}
@@ -1215,7 +1217,7 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
       <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:.85rem">New User</div>
       <div class="mf" style="margin-bottom:.6rem"><label class="lbl">Username <span style="font-weight:400;color:var(--text-3)">(used to login)</span></label><input id="um-add-username" type="text" placeholder="e.g. jsmith"></div>
       <div class="mf" style="margin-bottom:.6rem"><label class="lbl">Full Name</label><input id="um-add-fullname" type="text" placeholder="e.g. John Smith"></div>
-      <div class="mf" style="margin-bottom:.6rem"><label class="lbl">Password</label><input id="um-add-pass" type="password" placeholder="Minimum 6 characters"></div>
+      <div class="mf" style="margin-bottom:.6rem"><label class="lbl">Password</label><input id="um-add-pass" type="password" placeholder="Minimum 8 characters"></div>
       <div class="mf" style="margin-bottom:.6rem"><label class="lbl">Role</label><select id="um-add-role"><option value="user">User</option><option value="admin">Admin</option></select></div>
       <div id="um-add-err" style="font-size:12px;color:#a32d2d;min-height:16px;margin:.3rem 0 .6rem"></div>
       <div class="modal-btns">
@@ -1553,8 +1555,8 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
         <button class="btn-sync" onclick="exportJSON()">&#x2B07; Download backup file</button>
       </div>
 
-      <!-- RESTORE FROM FILE -->
-      <div style="border:1px solid var(--border-md);border-radius:var(--radius);padding:.85rem 1rem">
+      <!-- RESTORE FROM FILE (admins) -->
+      <div class="admin-only" style="border:1px solid var(--border-md);border-radius:var(--radius);padding:.85rem 1rem">
         <div style="font-size:13px;font-weight:600;margin-bottom:3px">&#x2B06; Restore from file</div>
         <div style="font-size:12px;color:var(--text-2);margin-bottom:.65rem;line-height:1.5">Select a previously downloaded backup file to restore all data. <strong style="color:#a32d2d">This will replace all current data.</strong></div>
         <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:var(--surface2);border:1px solid var(--border-md);border-radius:var(--radius);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif">
@@ -1585,7 +1587,10 @@ async function sha256(str){
 const SUPA_URL='https://gdyibhbznfywnilqpjvo.supabase.co';
 const PASSWORD_RECOVERY_URL='https://alexandrosh93.github.io/Client-Monitor/';
 const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkeWliaGJ6bmZ5d25pbHFwanZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzOTM0OTQsImV4cCI6MjA5NDk2OTQ5NH0.wiyx0PBb3dtaH-kTpGVj68NWzeZpyVKWrD8XhWxftGQ';
-const sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);
+// The session is kept in this tab only (sessionStorage), not in localStorage shared by every
+// page on the github.io origin; closing the tab ends it.
+const sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k));}catch(e){}
 
 function dbToClient(r){return {id:r.id,name:r.name,clientCode:r.client_code||'',contact:r.contact||'',email:r.email||'',city:r.city||'',mgr:r.mgr||'',
   implementor:r.implementor||'',status:r.status||'Not started',modules:r.modules||[],
@@ -1863,17 +1868,24 @@ function exportJSON(){
 function importJSON(input){
   const file=input.files[0];
   if(!file)return;
+  if(!isAdminUser){toast('Only administrators can restore from a backup file.');input.value='';return;}
+  if(file.size>20*1024*1024){toast('That file is too large to be a backup.');input.value='';return;}
   const reader=new FileReader();
   reader.onload=e=>{
     try{
       const data=JSON.parse(e.target.result);
       if(!Array.isArray(data.c))throw new Error('Invalid format');
+      // keep only well-formed client rows, normalised through the DB mapping
+      data.c=data.c.filter(x=>x&&typeof x==='object'&&Number.isInteger(x.id)&&typeof x.name==='string')
+        .map(x=>dbToClient(clientToDb({...x,modules:Array.isArray(x.modules)?x.modules.map(String):[],commentLog:Array.isArray(x.commentLog)?x.commentLog:[]})));
+      data.impl=Array.isArray(data.impl)?data.impl.filter(v=>typeof v==='string'):[];
+      data.mods=Array.isArray(data.mods)?data.mods.filter(v=>typeof v==='string'):[];
+      delete data.audit;
       if(!confirm('Restore '+data.c.length+' clients from backup?\n\nThis will replace ALL current data. This cannot be undone.'))return;
       clients=data.c;
       nextId=data.n||clients.length+1;
       implementors=data.impl||[];
       if(data.mods&&data.mods.length)ALL_MODS=data.mods;
-      if(data.audit)auditLog=data.audit;
       save();render();buildVatBanner();buildStkBanner();
       stampBackup('file');
       audit('Restore','System','Data restored from backup file: '+file.name);
@@ -4028,11 +4040,10 @@ async function umCreateUser(){
   const err=document.getElementById('um-add-err');
   if(!username||!fullname||!pass){err.textContent='All fields are required.';return;}
   if(!/^[a-zA-Z0-9._@-]+$/.test(username)){err.textContent='Username can only contain letters, numbers, . _ @ -';return;}
-  if(pass.length<6){err.textContent='Password must be at least 6 characters.';return;}
+  if(pass.length<8){err.textContent='Password must be at least 8 characters.';return;}
   err.textContent='Creating…';
   try{await umAdmin('create',{username,full_name:fullname,password:pass,role});}
   catch(error){err.textContent='Error: '+error.message;return;}
-  audit('Users',currentUser,'Created user: '+username);
   toast('User created.');
   umShowList();
   await umLoadUsers();
@@ -4050,10 +4061,9 @@ async function umSaveEdit(){
   // Email: use explicit value if given, otherwise auto-generate from username
   const newEmail=emailRaw?emailRaw.toLowerCase():username.toLowerCase()+'@avps.local';
   err.textContent='Saving…';
-  if(pass&&pass.length<6){err.textContent='Password must be at least 6 characters.';return;}
+  if(pass&&pass.length<8){err.textContent='Password must be at least 8 characters.';return;}
   try{await umAdmin('update',{user_id:id,username,full_name:fullname,email:newEmail,role,password:pass});}
   catch(error){err.textContent='Error: '+error.message;return;}
-  audit('Users',currentUser,'Updated user: '+username);
   toast('User updated.');
   umShowList();
   await umLoadUsers();
@@ -4062,7 +4072,6 @@ async function umDelete(userId,username){
   if(!confirm(`Delete user "${username}"? This cannot be undone.`))return;
   try{await umAdmin('delete',{user_id:userId});}
   catch(error){toast('Error: '+error.message);return;}
-  audit('Users',currentUser,'Deleted user: '+username);
   toast('User deleted.');
   await umLoadUsers();
 }
@@ -4077,7 +4086,7 @@ async function doChangePassword(){
   const np=document.getElementById('chpwd-new').value;
   const cp=document.getElementById('chpwd-confirm').value;
   const err=document.getElementById('chpwd-err');
-  if(np.length<6){err.textContent='Password must be at least 6 characters.';return;}
+  if(np.length<8){err.textContent='Password must be at least 8 characters.';return;}
   if(np!==cp){err.textContent='Passwords do not match.';return;}
   err.textContent='Saving…';
   const {error}=await sb.auth.updateUser({password:np});
@@ -4189,11 +4198,14 @@ async function doLogin(){
   }
 }
 async function onAuthed(user){
-  currentUser=(user.user_metadata&&user.user_metadata.username)||user.email.split('@')[0];
-  currentFullName=(user.user_metadata&&user.user_metadata.full_name)||currentUser;
+  // Identity comes from app_metadata (only an admin can change it), not user-editable user_metadata.
+  const am=user.app_metadata||{};
+  currentUser=am.username||String(user.email||'').split('@')[0];
+  currentFullName=am.full_name||currentUser;
   // Role comes only from app_metadata (set by an admin); user_metadata can be edited by the user.
   const role=(user.app_metadata&&user.app_metadata.role)||'user';
   isAdminUser=role==='admin';
+  document.body.classList.toggle('is-admin',isAdminUser);
   document.getElementById('login-screen').classList.add('hidden');
   const sm=document.getElementById('sidemenu-user');
   document.getElementById('sidemenu-user-label').textContent='👤 '+currentUser;

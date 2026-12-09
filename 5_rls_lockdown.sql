@@ -1,3 +1,9 @@
+-- ⚠ OBSOLETE — DO NOT RUN. Kept only as history.
+-- Running this file again would weaken the live security settings.
+-- The current state is in 14_security_hardening.sql, 15_deleted_items.sql and
+-- 16_identity_and_staff_check.sql. The line below stops the script if it is run.
+DO $obsolete$ BEGIN RAISE EXCEPTION '5_rls_lockdown.sql is obsolete - see 16_identity_and_staff_check.sql'; END $obsolete$;
+
 -- ══════════════════════════════════════════════════════
 -- RLS LOCKDOWN — Run in Supabase SQL Editor
 -- Blocks all unauthenticated access to every data table.

@@ -4,6 +4,10 @@
 -- triggers, so they are kept however the row is deleted.
 -- Safe to run again.
 
+CREATE SCHEMA IF NOT EXISTS client_monitor_private;
+GRANT USAGE ON SCHEMA client_monitor_private TO authenticated;
+
+
 CREATE TABLE IF NOT EXISTS public.deleted_items (
   id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   kind        text NOT NULL CHECK (kind IN ('client','implementor','module','comment')),
@@ -36,18 +40,21 @@ CREATE POLICY client_monitor_staff_only ON public.deleted_items AS RESTRICTIVE
   WITH CHECK ((SELECT ((auth.jwt() -> 'app_metadata' ->> 'role') = ANY (ARRAY['user','admin']))
                  AND COALESCE(auth.jwt() ->> 'is_anonymous', 'false') = 'false'));
 
--- Who is acting (from the signed-in user's token; cannot be spoofed by the app).
-CREATE OR REPLACE FUNCTION public.cm_actor()
-RETURNS text LANGUAGE sql STABLE SET search_path = '' AS $$
-  SELECT left(COALESCE(NULLIF(auth.jwt() -> 'user_metadata' ->> 'username', ''),
-                       split_part(auth.jwt() ->> 'email', '@', 1), 'system'), 100);
+-- Who is acting: the signed-in account's username from app_metadata (admin-managed),
+-- looked up in auth.users so it can't be spoofed by the app.
+CREATE OR REPLACE FUNCTION client_monitor_private.actor()
+RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT COALESCE(
+    (SELECT left(COALESCE(NULLIF(u.raw_app_meta_data->>'username', ''), split_part(u.email::text, '@', 1)), 100)
+       FROM auth.users u WHERE u.id = auth.uid()),
+    'system');
 $$;
 
 -- Stamp who/when on rows inserted by the app (comment backups).
 CREATE OR REPLACE FUNCTION public.cm_deleted_items_stamp()
 RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $$
 BEGIN
-  NEW.deleted_by := public.cm_actor();
+  NEW.deleted_by := client_monitor_private.actor();
   NEW.deleted_at := now();
   NEW.label := left(COALESCE(NEW.label, ''), 300);
   RETURN NEW;
@@ -163,12 +170,12 @@ BEGIN
     UPDATE public.clients SET comment = v_log::text WHERE id = v_client_id;
   END IF;
 
-  UPDATE public.deleted_items SET restored_at = now(), restored_by = public.cm_actor() WHERE id = p_id;
+  UPDATE public.deleted_items SET restored_at = now(), restored_by = client_monitor_private.actor() WHERE id = p_id;
   RETURN r.label;
 END $$;
 REVOKE ALL ON FUNCTION public.restore_deleted_item(bigint) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.restore_deleted_item(bigint) TO authenticated;
-REVOKE ALL ON FUNCTION public.cm_actor() FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.cm_actor() TO authenticated;
+REVOKE ALL ON FUNCTION client_monitor_private.actor() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION client_monitor_private.actor() TO authenticated;
 
 NOTIFY pgrst, 'reload schema';
