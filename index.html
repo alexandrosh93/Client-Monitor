@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- Security: what this page may load and where it may send data (must stay the first element). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://gdyibhbznfywnilqpjvo.supabase.co https://graph.microsoft.com https://login.microsoftonline.com; frame-src 'self' https://login.microsoftonline.com; worker-src 'self' blob:; manifest-src 'self' data:; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>
+// Refuse to run inside another site's frame (clickjacking).
+if(window.top!==window.self){document.documentElement.innerHTML='';throw new Error('Client Monitor cannot be shown inside another site.');}
+</script>
   <!-- PWA Icons & Manifest -->
   <link rel="icon" type="image/png" sizes="32x32" href="pwa-icon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="pwa-icon-16.png">
@@ -20,7 +27,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Client Monitor — A.V.PremierSoft</title>
 <script src="vendor/supabase/supabase-js-2.119.2.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="erp-discovery.css?v=workspace-20261020">
 <link rel="stylesheet" href="tasks.css?v=17">
 <style>
@@ -268,6 +275,8 @@ main{max-width:1400px;margin:0 auto;padding:1.25rem 1.1rem}
 /* TOAST */
 .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#1e3a6e,#2d52a0);color:#fff;font-size:13px;font-weight:500;padding:10px 22px;border-radius:99px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 4px 20px rgba(30,58,110,.4)}
 .toast.show{opacity:1}
+#print-sheet{display:none}
+@media print{body.print-sheet-on>*:not(#print-sheet),body.print-sheet-on #sidemenu{display:none!important}body.print-sheet-on #print-sheet{display:block!important;position:static!important}body.print-sheet-on,html:has(body.print-sheet-on){background:#fff!important;padding:0!important;margin:0!important}}
 .admin-only{display:none}
 body.is-admin .admin-only{display:block}
 .trash-row{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--border)}
@@ -1589,7 +1598,19 @@ const PASSWORD_RECOVERY_URL='https://alexandrosh93.github.io/Client-Monitor/';
 const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkeWliaGJ6bmZ5d25pbHFwanZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzOTM0OTQsImV4cCI6MjA5NDk2OTQ5NH0.wiyx0PBb3dtaH-kTpGVj68NWzeZpyVKWrD8XhWxftGQ';
 // The session is kept in this tab only (sessionStorage), not in localStorage shared by every
 // page on the github.io origin; closing the tab ends it.
-const sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+// Password-reset links carry tokens in the URL: read them and remove them from the address
+// bar / tab history straight away, instead of letting the library leave them in history.
+const _recovery=(()=>{
+  try{
+    const h=new URLSearchParams(location.hash.slice(1));
+    if(!h.has('access_token')&&!h.has('error_description'))return null;
+    history.replaceState(null,'',location.pathname+location.search);
+    if(h.get('error_description'))return {error:h.get('error_description')};
+    if(h.get('type')==='recovery'&&h.get('access_token')&&h.get('refresh_token'))return {access_token:h.get('access_token'),refresh_token:h.get('refresh_token')};
+  }catch(e){}
+  return null;
+})();
+const sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k));}catch(e){}
 
 // Dates and numbers are coerced to their expected shape before they are ever rendered.
@@ -2929,38 +2950,25 @@ function openVatReport(){
   document.getElementById('vat-modal').classList.add('open');
 }
 
+/* ── IN-PAGE PRINT ──
+   Reports are printed from a hidden sheet in this page (no pop-up window, so no copy
+   of the session and no document.write). */
+const _VAT_PRINT_CSS=`*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}:host{font-family:'DM Sans',sans-serif;padding:1.5cm 2cm;font-size:12px;color:#1a1917}h1{font-size:18px;font-weight:600;color:#1e3a6e;margin-bottom:4px}.sub{font-size:11px;color:#888;margin-bottom:1.2rem}.vat-summary{display:flex;gap:10px;margin-bottom:1rem;flex-wrap:wrap}.vat-pill{font-size:11px;padding:3px 10px;border-radius:99px;font-weight:500}.vp-pending{background:#feecec;color:#a32d2d}.vp-done{background:#e8eef8;color:#1e3a6e}.vp-nodate{background:#f0efe9;color:#6b6960}.section-lbl{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a8a49c;margin:.9rem 0 .4rem;border-bottom:1px solid #eee;padding-bottom:3px}table{width:100%;border-collapse:collapse;font-size:11px;margin-top:.3rem}th{text-align:left;font-size:9px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#a8a49c;padding:5px 8px;border-bottom:1px solid #ddd}td{padding:7px 8px;border-bottom:1px solid #f0efe9;vertical-align:middle}tr:last-child td{border-bottom:none}input{-webkit-appearance:none;appearance:none;background:transparent!important;border:none!important;outline:none!important;font-family:inherit;font-size:inherit;font-weight:inherit;color:inherit!important;padding:0;width:100%;box-shadow:none!important}.vr-pending{color:#a32d2d;font-weight:500}.vr-done{color:#1e3a6e}.rh-mgr{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:#ede9fe;color:#4c1d95;font-family:'DM Mono',monospace}.rh-impl{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:#fff0e6;color:#92400e;font-family:'DM Mono',monospace}.rh-status{font-size:10px;font-weight:500;padding:2px 7px;border-radius:99px}.s-Active{background:linear-gradient(135deg,#e0eaff,#eef1f8);color:#1e3a6e;border:1px solid rgba(30,58,110,.15)}.s-Dormant{background:linear-gradient(135deg,#fef3c7,#fdf0db);color:#92400e;border:1px solid rgba(146,64,14,.15)}.s-Pending{background:#dbeeff;color:#1d4ed8}.s-Pending-Follow-Up{background:linear-gradient(135deg,#ede9fe,#f5f3ff);color:#5b21b6;border:1px solid rgba(91,33,182,.15)}.s-Completed{background:linear-gradient(135deg,#d1fae5,#ecfdf5);color:#065f46;border:1px solid rgba(6,95,70,.15)}.s-Not-started{background:#f1f5f9;color:#64748b;border:1px solid rgba(100,116,139,.15)}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}`;
+const _STK_PRINT_CSS=`*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}:host{font-family:'DM Sans',sans-serif;padding:1.5cm 2cm;font-size:12px;color:#1a1917}h1{font-size:18px;font-weight:600;color:#7a6500;margin-bottom:4px}.sub{font-size:11px;color:#888;margin-bottom:1.2rem}.vat-summary{display:flex;gap:10px;margin-bottom:1rem;flex-wrap:wrap}.vat-pill{font-size:11px;padding:3px 10px;border-radius:99px;font-weight:500;background:#fef9c3;color:#7a6500}.vp-done{background:#e8eef8;color:#1e3a6e}.vp-nodate{background:#f0efe9;color:#6b6960}table{width:100%;border-collapse:collapse;font-size:11px;margin-top:.5rem}th{text-align:left;font-size:9px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#a8a49c;padding:5px 8px;border-bottom:1px solid #ddd}td{padding:7px 8px;border-bottom:1px solid #f0efe9;vertical-align:middle}tr:last-child td{border-bottom:none}input{-webkit-appearance:none;appearance:none;background:transparent!important;border:none!important;outline:none!important;font-family:inherit;font-size:inherit;font-weight:inherit;color:inherit!important;padding:0;width:100%;box-shadow:none!important}.vr-done{color:#1e3a6e}.rh-mgr{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:#ede9fe;color:#4c1d95;font-family:'DM Mono',monospace}.rh-impl{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:#fff0e6;color:#92400e;font-family:'DM Mono',monospace}.rh-status{font-size:10px;font-weight:500;padding:2px 7px;border-radius:99px}.s-Active{background:linear-gradient(135deg,#e0eaff,#eef1f8);color:#1e3a6e;border:1px solid rgba(30,58,110,.15)}.s-Dormant{background:linear-gradient(135deg,#fef3c7,#fdf0db);color:#92400e;border:1px solid rgba(146,64,14,.15)}.s-Pending{background:#dbeeff;color:#1d4ed8}.s-Pending-Follow-Up{background:linear-gradient(135deg,#ede9fe,#f5f3ff);color:#5b21b6;border:1px solid rgba(91,33,182,.15)}.s-Completed{background:linear-gradient(135deg,#d1fae5,#ecfdf5);color:#065f46;border:1px solid rgba(6,95,70,.15)}.s-Not-started{background:#f1f5f9;color:#64748b;border:1px solid rgba(100,116,139,.15)}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}`;
+function printSheet(title,bodyHtml,css){
+  let sheet=document.getElementById('print-sheet');
+  if(!sheet){sheet=document.createElement('div');sheet.id='print-sheet';document.body.appendChild(sheet);sheet.attachShadow({mode:'open'});}
+  // The report lives in a shadow root, so the app's own print styles don't touch it.
+  const when=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
+  sheet.shadowRoot.innerHTML='<style>:host{display:block;font-family:\'DM Sans\',sans-serif;padding:0;font-size:12px;color:#1a1917;background:#fff}'+css+'</style><h1>'+esc(title)+'</h1><div class="sub">Generated: '+esc(when)+'</div>'+bodyHtml;
+  sheet.shadowRoot.querySelectorAll('input,textarea,select,button').forEach(el=>{el.tabIndex=-1;});
+  document.body.classList.add('print-sheet-on');
+  const done=()=>{document.body.classList.remove('print-sheet-on');sheet.shadowRoot.innerHTML='';window.removeEventListener('afterprint',done);};
+  window.addEventListener('afterprint',done);
+  setTimeout(()=>window.print(),60);
+}
 function printVatReport(){
-  const body=document.getElementById('vat-report-body').innerHTML;
-  const w=window.open('','_blank');if(!w)return;try{w.opener=null;}catch(e){}
-  w.document.write(`<!DOCTYPE html><html><head><title>VAT Training Report</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-    body{font-family:'DM Sans',sans-serif;padding:1.5cm 2cm;font-size:12px;color:#1a1917}
-    h1{font-size:18px;font-weight:600;color:#1e3a6e;margin-bottom:4px}
-    .sub{font-size:11px;color:#888;margin-bottom:1.2rem}
-    .vat-summary{display:flex;gap:10px;margin-bottom:1rem;flex-wrap:wrap}
-    .vat-pill{font-size:11px;padding:3px 10px;border-radius:99px;font-weight:500}
-    .vp-pending{background:#feecec;color:#a32d2d}.vp-done{background:#e8eef8;color:#1e3a6e}.vp-nodate{background:#f0efe9;color:#6b6960}
-    .section-lbl{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a8a49c;margin:.9rem 0 .4rem;border-bottom:1px solid #eee;padding-bottom:3px}
-    table{width:100%;border-collapse:collapse;font-size:11px;margin-top:.3rem}
-    th{text-align:left;font-size:9px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#a8a49c;padding:5px 8px;border-bottom:1px solid #ddd}
-    td{padding:7px 8px;border-bottom:1px solid #f0efe9;vertical-align:middle}
-    tr:last-child td{border-bottom:none}
-    input{-webkit-appearance:none;appearance:none;background:transparent!important;border:none!important;outline:none!important;font-family:inherit;font-size:inherit;font-weight:inherit;color:inherit!important;padding:0;width:100%;box-shadow:none!important}
-    .vr-pending{color:#a32d2d;font-weight:500}.vr-done{color:#1e3a6e}
-    .rh-mgr{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:#ede9fe;color:#4c1d95;font-family:'DM Mono',monospace}
-    .rh-impl{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:#fff0e6;color:#92400e;font-family:'DM Mono',monospace}
-    .rh-status{font-size:10px;font-weight:500;padding:2px 7px;border-radius:99px}
-    .s-Active{background:linear-gradient(135deg,#e0eaff,#eef1f8);color:#1e3a6e;border:1px solid rgba(30,58,110,.15)}.s-Dormant{background:linear-gradient(135deg,#fef3c7,#fdf0db);color:#92400e;border:1px solid rgba(146,64,14,.15)}.s-Pending{background:#dbeeff;color:#1d4ed8}.s-Pending-Follow-Up{background:linear-gradient(135deg,#ede9fe,#f5f3ff);color:#5b21b6;border:1px solid rgba(91,33,182,.15)}.s-Completed{background:linear-gradient(135deg,#d1fae5,#ecfdf5);color:#065f46;border:1px solid rgba(6,95,70,.15)}.s-Not-started{background:#f1f5f9;color:#64748b;border:1px solid rgba(100,116,139,.15)}
-    @media print{*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
-  </style></head><body>
-  <h1>A.V.PremierSoft — VAT Training Report</h1>
-  <div class="sub">Generated: ${new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'})}</div>
-  ${body}
-  <script>setTimeout(()=>window.print(),300)<\/script>
-  </body></html>`);
-  w.document.close();
+  printSheet('A.V.PremierSoft — VAT Training Report',document.getElementById('vat-report-body').innerHTML,_VAT_PRINT_CSS);
 }
 
 /* ── IMPLEMENTORS ── */
@@ -3275,37 +3283,8 @@ function openStkReport(){
 }
 
 function printStkReport(){
-  const body=document.getElementById('stk-report-body').innerHTML;
   const title=document.getElementById('stk-modal-title').textContent;
-  const w=window.open('','_blank');if(!w)return;try{w.opener=null;}catch(e){}
-  w.document.write(`<!DOCTYPE html><html><head><title>${esc(title)}</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    body{font-family:'DM Sans',sans-serif;padding:1.5cm 2cm;font-size:12px;color:#1a1917}
-    h1{font-size:18px;font-weight:600;color:#7a6500;margin-bottom:4px}
-    .sub{font-size:11px;color:#888;margin-bottom:1.2rem}
-    .vat-summary{display:flex;gap:10px;margin-bottom:1rem;flex-wrap:wrap}
-    .vat-pill{font-size:11px;padding:3px 10px;border-radius:99px;font-weight:500;background:#fef9c3;color:#7a6500}
-    .vp-done{background:#e8eef8;color:#1e3a6e}.vp-nodate{background:#f0efe9;color:#6b6960}
-    table{width:100%;border-collapse:collapse;font-size:11px;margin-top:.5rem}
-    th{text-align:left;font-size:9px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#a8a49c;padding:5px 8px;border-bottom:1px solid #ddd}
-    td{padding:7px 8px;border-bottom:1px solid #f0efe9;vertical-align:middle}
-    tr:last-child td{border-bottom:none}
-    input{-webkit-appearance:none;appearance:none;background:transparent!important;border:none!important;outline:none!important;font-family:inherit;font-size:inherit;font-weight:inherit;color:inherit!important;padding:0;width:100%;box-shadow:none!important}
-    .vr-done{color:#1e3a6e}
-    .rh-mgr{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:#ede9fe;color:#4c1d95;font-family:'DM Mono',monospace}
-    .rh-impl{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:#fff0e6;color:#92400e;font-family:'DM Mono',monospace}
-    .rh-status{font-size:10px;font-weight:500;padding:2px 7px;border-radius:99px}
-    .s-Active{background:linear-gradient(135deg,#e0eaff,#eef1f8);color:#1e3a6e;border:1px solid rgba(30,58,110,.15)}.s-Dormant{background:linear-gradient(135deg,#fef3c7,#fdf0db);color:#92400e;border:1px solid rgba(146,64,14,.15)}.s-Pending{background:#dbeeff;color:#1d4ed8}.s-Pending-Follow-Up{background:linear-gradient(135deg,#ede9fe,#f5f3ff);color:#5b21b6;border:1px solid rgba(91,33,182,.15)}.s-Completed{background:linear-gradient(135deg,#d1fae5,#ecfdf5);color:#065f46;border:1px solid rgba(6,95,70,.15)}.s-Not-started{background:#f1f5f9;color:#64748b;border:1px solid rgba(100,116,139,.15)}
-    @media print{*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
-  </style></head><body>
-  <h1>${esc(title)}</h1>
-  <div class="sub">Generated: ${new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'})}</div>
-  ${body}
-  <script>setTimeout(()=>window.print(),300)<\/script>
-  </body></html>`);
-  w.document.close();
+  printSheet(title,document.getElementById('stk-report-body').innerHTML,_STK_PRINT_CSS);
 }
 
 /* ── VAT WEEK BANNER ── */
@@ -3882,8 +3861,10 @@ function exportExcel(){
     'Completed':      {bg:'#d1fae5',fg:'#065f46',hdr:'#047857'},
   };
   // Text that starts like a formula (= + - @) is stored as text with a leading space, so Excel never runs it.
-  const cell=(v,bg,fg,extra='')=>{let t=String(v??'');const f=/^[=+\-@\t\r]/.test(t);if(f)t=' '+t;
-    return `<td style="font-family:Calibri,sans-serif;font-size:10pt;padding:5px 9px;border:1px solid #bfbfbf;vertical-align:top;background:${bg};color:${fg};${f?"mso-number-format:'\\@';":''}${extra}">${esc(t)}</td>`;};
+  // Every cell is stored as text, and values that look like a formula (even after leading
+  // spaces / control characters) are prefixed with a space, so Excel never runs them.
+  const cell=(v,bg,fg,extra='')=>{let t=String(v??'');if(/^[\s\u0000-\u001f\u00a0\u200b-\u200d\ufeff]*[=+\-@]/.test(t))t=' '+t.replace(/^[\s\u0000-\u001f\u00a0\u200b-\u200d\ufeff]+/,'');
+    return `<td style="font-family:Calibri,sans-serif;font-size:10pt;padding:5px 9px;border:1px solid #bfbfbf;vertical-align:top;background:${bg};color:${fg};mso-number-format:'\\@';${extra}">${esc(t)}</td>`;};
   const STATUS_ORDER=['Active','Pending Follow-Up','Dormant','Not started','Completed'];
   const grouped=STATUS_ORDER.map(s=>({s,list:clients.filter(c=>c.status===s)})).filter(g=>g.list.length);
 
@@ -4160,7 +4141,7 @@ function exportAuditCSV(){
   const cols=['When','User','Action','Client','Detail'];
   const rows=auditLog.map(e=>[new Date(e.ts).toLocaleString('en-GB'),e.user,e.action,e.target,e.detail]);
   // Quote every cell and neutralise values that a spreadsheet would treat as a formula.
-  const esc=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
+  const esc=v=>{let t=String(v??'');if(/^[\s\u0000-\u001f\u00a0\u200b-\u200d\ufeff]*[=+\-@]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
   const csv='\uFEFF'+[cols,...rows].map(r=>r.map(esc).join(',')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');
@@ -4416,22 +4397,23 @@ window.clientMonitorApi={
   toast,
   audit
 };
-// Handle password reset redirect (Supabase adds token to URL hash)
-sb.auth.onAuthStateChange(async(event,session)=>{
-  if(event==='PASSWORD_RECOVERY'&&session){
-    await onAuthed(session.user);
-    document.getElementById('chpwd-modal').classList.add('open');
-    const e=document.getElementById('chpwd-err');
-    if(e)e.textContent='Enter your new password below.';
-  }
-});
-// Always require fresh login — sign out any lingering session on load
-// …except when arriving from a password-reset email link: keep that session so the
-// user can set a new password (signing out here would invalidate the reset link).
-const _isRecoveryLink=/type=recovery/.test(location.hash)||/[?&]code=/.test(location.search);
+// Always require a fresh login: sign out any lingering session on load and clear
+// per-tab email review data. A password-reset link instead signs in with its one-time
+// session so the user can set a new password.
 (async()=>{
-  if(_isRecoveryLink)return;
+  try{Object.keys(sessionStorage).filter(k=>k.startsWith('cm_email_review_v1_')).forEach(k=>sessionStorage.removeItem(k));}catch(e){}
+  if(_recovery&&_recovery.access_token){
+    const {data,error}=await sb.auth.setSession({access_token:_recovery.access_token,refresh_token:_recovery.refresh_token});
+    if(!error&&data&&data.session){
+      await onAuthed(data.session.user);
+      document.getElementById('chpwd-modal').classList.add('open');
+      const e=document.getElementById('chpwd-err');
+      if(e)e.textContent='Enter your new password below.';
+      return;
+    }
+  }
   try{await sb.auth.signOut();}catch(e){}
+  if(_recovery){const err=document.getElementById('login-err');if(err)err.textContent='This password reset link is no longer valid. Request a new one.';}
   document.getElementById('login-user').focus();
 })();
 </script>

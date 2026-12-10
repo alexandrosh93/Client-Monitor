@@ -1,1 +1,3 @@
-vendor/** linguist-generated=true
+# Vendored third-party code: excluded from language stats only. It is NOT marked
+# linguist-generated, so changes to it are shown in diffs and get reviewed.
+vendor/** linguist-vendored

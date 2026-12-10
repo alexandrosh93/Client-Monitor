@@ -1,10 +1,19 @@
 import { parseSoftwareOrder, itemsToLines } from './software-orders.mjs?v=sec-20261210';
 
-export async function readOrderPdf(data, { name, signal, onProgress } = {}) {
+const TIME_LIMIT_MS = 90000;
+export async function readOrderPdf(data, { name, signal: outer, onProgress } = {}) {
   if (!(data instanceof Uint8Array) || data.length > 20 * 1024 * 1024) throw new Error('Choose a PDF no larger than 20 MB.');
+  // One PDF may not run forever (e.g. a crafted file): a time limit plus the caller's cancel.
+  const limiter = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; limiter.abort(); }, TIME_LIMIT_MS);
+  const forward = () => limiter.abort();
+  if (outer?.aborted) limiter.abort(); else outer?.addEventListener('abort', forward, { once: true });
+  const signal = limiter.signal;
   const { getDocument, GlobalWorkerOptions } = await import('./vendor/pdf/pdf.mjs');
   GlobalWorkerOptions.workerSrc = new URL('./vendor/pdf/pdf.worker.mjs', import.meta.url).href;
-  const loading = getDocument({ data, isEvalSupported: false, useSystemFonts: true });
+  // Image and canvas size caps stop decompression bombs from exhausting the tab's memory.
+  const loading = getDocument({ data, isEvalSupported: false, useSystemFonts: true, maxImageSize: 4096 * 4096, canvasMaxAreaInBytes: 64 * 1024 * 1024 });
   let doc, ocrWorker;
   const cancel = () => { loading.destroy(); if (ocrWorker) ocrWorker.terminate(); };
   signal?.addEventListener('abort', cancel, { once: true });
@@ -63,10 +72,12 @@ export async function readOrderPdf(data, { name, signal, onProgress } = {}) {
     if (usedOcr && doc.numPages > 5) order.issues.push('OCR is limited to the first 5 scanned pages.');
     return order;
   } catch (e) {
+    if (timedOut) throw new Error((name ? name + ': ' : '') + 'this PDF took too long to read. Open it manually to review the order.');
     check();
     if (e.name === 'PasswordException') throw new Error('This PDF is password protected. Open it manually to review the order.');
     throw e;
   } finally {
+    clearTimeout(timer); outer?.removeEventListener('abort', forward);
     signal?.removeEventListener('abort', cancel);
     if (ocrWorker) await ocrWorker.terminate();
     await loading.destroy();

@@ -1,0 +1,27 @@
+name: Vendor integrity
+
+# Fails when a file in vendor/ (supabase-js, MSAL, pdf.js, OCR, fonts) differs from the
+# reviewed checksums in vendor/SHA256SUMS. Update that file only together with a
+# deliberate, reviewed dependency update.
+on:
+  push:
+    paths: ['vendor/**']
+  pull_request:
+    paths: ['vendor/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check vendored files against vendor/SHA256SUMS
+        run: |
+          cd vendor
+          sha256sum --check --strict --quiet SHA256SUMS
+          # every vendored code/font file must be listed
+          missing=$(find . -type f ! -name SHA256SUMS ! -name '*.txt' ! -name 'README*' | sort | while read f; do grep -qF "  $f" SHA256SUMS || echo "$f"; done)
+          if [ -n "$missing" ]; then echo "Not in SHA256SUMS:"; echo "$missing"; exit 1; fi
