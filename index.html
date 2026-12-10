@@ -3879,7 +3879,9 @@ function exportExcel(){
     'Not started':    {bg:'#f1f5f9',fg:'#475569',hdr:'#334155'},
     'Completed':      {bg:'#d1fae5',fg:'#065f46',hdr:'#047857'},
   };
-  const cell=(v,bg,fg,extra='')=>`<td style="font-family:Calibri,sans-serif;font-size:10pt;padding:5px 9px;border:1px solid #bfbfbf;vertical-align:top;background:${bg};color:${fg};${extra}">${esc(String(v??''))}</td>`;
+  // Text that starts like a formula (= + - @) is stored as text with a leading space, so Excel never runs it.
+  const cell=(v,bg,fg,extra='')=>{let t=String(v??'');const f=/^[=+\-@\t\r]/.test(t);if(f)t=' '+t;
+    return `<td style="font-family:Calibri,sans-serif;font-size:10pt;padding:5px 9px;border:1px solid #bfbfbf;vertical-align:top;background:${bg};color:${fg};${f?"mso-number-format:'\\@';":''}${extra}">${esc(t)}</td>`;};
   const STATUS_ORDER=['Active','Pending Follow-Up','Dormant','Not started','Completed'];
   const grouped=STATUS_ORDER.map(s=>({s,list:clients.filter(c=>c.status===s)})).filter(g=>g.list.length);
 
@@ -4155,7 +4157,8 @@ function renderAuditTable(){
 function exportAuditCSV(){
   const cols=['When','User','Action','Client','Detail'];
   const rows=auditLog.map(e=>[new Date(e.ts).toLocaleString('en-GB'),e.user,e.action,e.target,e.detail]);
-  const esc=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  // Quote every cell and neutralise values that a spreadsheet would treat as a formula.
+  const esc=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};
   const csv='\uFEFF'+[cols,...rows].map(r=>r.map(esc).join(',')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');
@@ -4432,7 +4435,7 @@ const _isRecoveryLink=/type=recovery/.test(location.hash)||/[?&]code=/.test(loca
 </script>
 <script src="ai-suggestions.js?v=final-20261021" defer></script>
 <script src="outlook-config.js?v=orders-20261012" defer></script>
-<script src="email-suggestions.js?v=final-20261021" defer></script>
+<script src="email-suggestions.js?v=sec-20261210" defer></script>
 <script src="tasks.js?v=27" defer></script>
 <script type="module" src="erp-discovery.js?v=app-theme-20261020"></script>
 </body>

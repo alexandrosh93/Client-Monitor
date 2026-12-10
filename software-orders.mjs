@@ -21,11 +21,13 @@ export function isOwnCompanyName(value) {
 }
 // Client name and client number from documents that are not Software Order Forms (e.g. a Software Proposal).
 export function clientFromDocument(pages) {
-  const lines = pages.join('\n').split('\n').map(l => l.replace(/\s*\|\s*/g, ' | ').trim()).filter(Boolean);
+  // Size caps keep the regexes below linear-time on hostile PDFs.
+  const lines = pages.slice(0, 20).map(p => text(String(p ?? ''), 30000)).join('\n').split('\n')
+    .map(l => l.slice(0, 500).replace(/\s*\|\s*/g, ' | ').trim()).filter(Boolean);
   const labels = /^(?:licensee|client(?:\s+name)?|customer(?:\s+name)?|company(?:\s+name)?|prepared\s+for|proposal\s+for|to|attn\.?|attention|πελάτης|πελατης|εταιρεία|εταιρεια|προς)(?!\s*(?:no|id|code|number)\b)\s*[:.-]?\s*(.*)$/i;
   const ok = v => v && v.length >= 3 && !isOwnCompanyName(v) && !/premier\s*soft/i.test(v) && !labels.test(v) &&
     !/^(?:date|client\s+no|vat|tel|telephone|email|contact|address|ref)\b/i.test(v) && !/^\d/.test(v);
-  const clean = v => text(String(v || '').replace(/^[-:,.|\s]+|[-:,|\s]+$/g, ''), 200);
+  const clean = v => text(String(v || '').slice(0, 400).replace(/^[-:,.|\s]+|[-:,|\s]+$/g, ''), 200);
   let name = '';
   for (let i = 0; i < lines.length && !name; i++) {
     const m = lines[i].match(labels);
@@ -53,12 +55,16 @@ function licenseeCompany(lines) {
   return { at, company: '' };
 }
 export function itemsToLines(items) {
-  const rows = [];
+  const rows = [], byBand = new Map();
+  let count = 0;
   for (const item of items) {
     if (!item.str || !Array.isArray(item.transform)) continue;
+    if (++count > 20000) break; // hostile PDFs with huge numbers of text items
     const y = item.transform[5], x = item.transform[4];
-    let row = rows.find(r => Math.abs(r.y - y) < 3);
-    if (!row) { row = { y, items: [] }; rows.push(row); }
+    // Look up nearby rows by 3-point bands instead of scanning every row (linear, not quadratic).
+    const band = Math.round(y / 3);
+    let row = [band - 1, band, band + 1].flatMap(b => byBand.get(b) || []).find(r => Math.abs(r.y - y) < 3);
+    if (!row) { row = { y, items: [] }; rows.push(row); (byBand.get(band) || byBand.set(band, []).get(band)).push(row); }
     row.items.push({ str: item.str, x, width: item.width || 0 });
   }
   return rows.sort((a, b) => b.y - a.y).map(row => {

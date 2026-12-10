@@ -1,7 +1,7 @@
 (function () {
   'use strict';
-  var helpers = import('./email-leads.mjs?v=proposal-pdf-20261021');
-  var orderUpdates = import('./existing-client-orders.mjs?v=20261020');
+  var helpers = import('./email-leads.mjs?v=sec-20261210');
+  var orderUpdates = import('./existing-client-orders.mjs?v=sec-20261210');
   var orderHelpers;
   var outlook;
   var rows = [], ignored = new Set(), owner = '', mailbox = '', busy = false, abort;
@@ -170,7 +170,7 @@
     setBusy(true); message('Opening Microsoft sign-in…');
     mailbox = ''; connectionText();
     try {
-      outlook = await import('./outlook-client.mjs?v=proposal-pdf-20261021');
+      outlook = await import('./outlook-client.mjs?v=sec-20261210');
       await outlook.initialize(config());
       mailbox = await outlook.connect();
       saveSettings(); connectionText(); message('Connected. Searching…');
@@ -199,7 +199,7 @@
       if (abort.signal.aborted) return;
       var h = await helpers;
       var candidates = [];
-      var pdf = await import('./pdf-orders.mjs?v=proposal-pdf-20261021');
+      var pdf = await import('./pdf-orders.mjs?v=sec-20261210');
       var scan = await outlook.scanOrderAttachments(result.messages, { signal: abort.signal, readPdf: pdf.readOrderPdf, onProgress: text => message(text) });
       candidates.push(...scan.matches.map(match => onlyAdditionalOrders(match) ? null : h.candidateFromOrders(match.message, match.orders, result.senders)).filter(Boolean));
       var orderIds = new Set(candidates.map(c => c.source_url));
@@ -260,10 +260,10 @@
     if (file.size > 20 * 1024 * 1024) { message('Choose a PDF no larger than 20 MB.', true); return; }
     setBusy(true); abort = new AbortController();
     try {
-      var pdf = await import('./pdf-orders.mjs?v=proposal-pdf-20261021'), h = await helpers;
+      var pdf = await import('./pdf-orders.mjs?v=sec-20261210'), h = await helpers;
       var order = await pdf.readOrderPdf(new Uint8Array(await file.arrayBuffer()), { name: file.name, signal: abort.signal, onProgress: text => message(text) });
       abort.signal.throwIfAborted();
-      var combined = (await import('./software-orders.mjs?v=proposal-pdf-20261021')).mergeOrders(row.orders || [], [order]);
+      var combined = (await import('./software-orders.mjs?v=sec-20261210')).mergeOrders(row.orders || [], [order]);
       if (onlyAdditionalOrders({ orders: combined })) {
         rows.splice(index, 1); save(); await render(); message('Additional Payroll Licenses order ignored.'); return;
       }

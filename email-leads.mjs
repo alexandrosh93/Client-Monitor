@@ -1,5 +1,5 @@
 // Pure validation and candidate detection. Detection is deliberately labelled as rules, not AI.
-import { validateOrder, mergeOrders, isAdditionalLicenseRequest, isOwnCompanyName } from './software-orders.mjs?v=proposal-pdf-20261021';
+import { validateOrder, mergeOrders, isAdditionalLicenseRequest, isOwnCompanyName } from './software-orders.mjs?v=sec-20261210';
 export { isOwnCompanyName };
 export function cleanText(value, limit = 2000) {
   return typeof value === 'string' ? value.trim().slice(0, limit) : '';
@@ -131,7 +131,13 @@ export function groupLeads(rows, clients) {
     const matches = (clients || []).filter(c => normalName(c.name) === normalName(row.client_name) || (cleanText(c.clientCode, 100) && numbers.includes(cleanText(c.clientCode, 100))));
     const companies = new Set(orders.map(order => normalName(order.company_name)).filter(Boolean));
     const numberConflict = matches.length === 1 && numbers.length > 0 && cleanText(matches[0].clientCode, 100) && !numbers.includes(cleanText(matches[0].clientCode, 100));
-    const matchConflict = matches.length > 1 || new Set(numbers).size > 1 || companies.size > 1 || !!numberConflict;
+    // A match found only by client number must also agree on the company name; otherwise a
+    // document with someone else's client number could be filed under the wrong client.
+    const core = v => normalName(v).replace(/\b(?:ltd|limited|llc|plc|inc|co|company|sa|s a|the|and)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    const sameCompany = (a, b) => { const x = core(a), y = core(b); return !!x && !!y && (x === y || x.startsWith(y + ' ') || y.startsWith(x + ' ')); };
+    const nameAgrees = c => sameCompany(c.name, row.client_name) || orders.some(o => sameCompany(c.name, o.company_name));
+    const nameConflict = matches.length === 1 && !nameAgrees(matches[0]);
+    const matchConflict = matches.length > 1 || new Set(numbers).size > 1 || companies.size > 1 || !!numberConflict || nameConflict;
     const existing = !matchConflict && matches.length === 1 ? matches[0] : null;
     const key = existing ? 'client:' + existing.id : 'name:' + normalName(row.client_name);
     if (!groups.has(key)) groups.set(key, { key, name: existing ? existing.name : row.client_name, existing, matchConflict, rows: [] });

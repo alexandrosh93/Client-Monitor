@@ -1,6 +1,6 @@
 import { PublicClientApplication, InteractionRequiredAuthError } from './vendor/msal-browser.js';
-import { senderList } from './email-leads.mjs?v=proposal-pdf-20261021';
-import { isPdfAttachment } from './software-orders.mjs?v=proposal-pdf-20261021';
+import { senderList } from './email-leads.mjs?v=sec-20261210';
+import { isPdfAttachment } from './software-orders.mjs?v=sec-20261210';
 
 const scopes = ['Mail.Read'];
 let instance;
@@ -45,23 +45,52 @@ async function token() {
     throw error;
   }
 }
+// A message is skipped when Exchange recorded a failed sender-authentication check
+// (a forged From address), or when the actual sender is from another domain than From.
+export function senderLooksForged(message) {
+  const headers = Array.isArray(message?.internetMessageHeaders) ? message.internetMessageHeaders : [];
+  const auth = headers.filter(h => String(h?.name || '').toLowerCase() === 'authentication-results').map(h => String(h.value || '')).join(' ; ');
+  if (/\bdmarc=fail\b/i.test(auth) || /\bcompauth=fail\b/i.test(auth)) return true;
+  const from = String(message?.from?.emailAddress?.address || '').toLowerCase();
+  const sender = String(message?.sender?.emailAddress?.address || '').toLowerCase();
+  if (from && sender && from.split('@')[1] !== sender.split('@')[1]) return true;
+  return false;
+}
+async function excludedFolderIds(accessToken, signal) {
+  const ids = new Set();
+  for (const folder of ['junkemail', 'deleteditems']) {
+    try {
+      const response = await fetch('https://graph.microsoft.com/v1.0/me/mailFolders/' + folder + '?$select=id', { signal, headers: { Authorization: 'Bearer ' + accessToken } });
+      if (response.ok) { const data = await response.json(); if (data && typeof data.id === 'string') ids.add(data.id); }
+    } catch (error) { if (error?.name === 'AbortError') throw error; }
+  }
+  return ids;
+}
 export async function searchMail({ senders, since, signal, onProgress }) {
   const list = senderList(senders);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(since) || !Number.isFinite(Date.parse(since))) throw new Error('Choose a valid search start date.');
   const accessToken = await token();
+  const skipFolders = await excludedFolderIds(accessToken, signal);
   const messages = [];
-  let truncated = false;
+  let truncated = false, skipped = 0, withHeaders = true;
   for (const sender of list) {
-    const params = new URLSearchParams({
-      '$select': 'id,subject,from,receivedDateTime,webLink,bodyPreview,hasAttachments',
+    const params = select => new URLSearchParams({
+      '$select': select,
       '$filter': "receivedDateTime ge " + since + "T00:00:00Z and from/emailAddress/address eq '" + sender + "'",
       '$orderby': 'receivedDateTime desc', '$top': '100',
     });
-    let url = 'https://graph.microsoft.com/v1.0/me/messages?' + params;
+    const baseSelect = 'id,subject,from,sender,receivedDateTime,webLink,bodyPreview,hasAttachments,parentFolderId';
+    let url = 'https://graph.microsoft.com/v1.0/me/messages?' + params(withHeaders ? baseSelect + ',internetMessageHeaders' : baseSelect);
     for (let page = 0; url && page < 10; page++) {
       const parsed = new URL(url);
       if (parsed.origin !== 'https://graph.microsoft.com' || !parsed.pathname.startsWith('/v1.0/me/messages')) throw new Error('Unexpected mailbox paging address.');
-      const response = await fetch(url, { signal, headers: { Authorization: 'Bearer ' + accessToken } });
+      let response = await fetch(url, { signal, headers: { Authorization: 'Bearer ' + accessToken } });
+      if (response.status === 400 && withHeaders && page === 0) {
+        // Fall back if this mailbox does not return headers in a list query.
+        withHeaders = false;
+        url = 'https://graph.microsoft.com/v1.0/me/messages?' + params(baseSelect);
+        response = await fetch(url, { signal, headers: { Authorization: 'Bearer ' + accessToken } });
+      }
       if (!response.ok) {
         if (response.status === 429) throw new Error('Microsoft is limiting requests. Wait a minute and search again.');
         if (response.status === 401 || response.status === 403) throw new Error('Mailbox access was not granted or has expired. Connect Outlook again; your Microsoft administrator may need to approve Mail.Read.');
@@ -69,14 +98,20 @@ export async function searchMail({ senders, since, signal, onProgress }) {
       }
       const data = await response.json();
       if (!Array.isArray(data.value)) throw new Error('Outlook returned an unexpected response.');
-      // Exact sender check guards against broad or unexpected provider matches.
-      messages.push(...data.value.filter(m => String(m.from?.emailAddress?.address || '').toLowerCase() === sender));
+      for (const m of data.value) {
+        // Exact sender check guards against broad or unexpected provider matches.
+        if (String(m.from?.emailAddress?.address || '').toLowerCase() !== sender) continue;
+        // Junk / Deleted Items and messages with a forged sender are not used.
+        if ((m.parentFolderId && skipFolders.has(m.parentFolderId)) || senderLooksForged(m)) { skipped++; continue; }
+        delete m.internetMessageHeaders;
+        messages.push(m);
+      }
       onProgress?.(messages.length);
       url = data['@odata.nextLink'] || '';
     }
     if (url) truncated = true;
   }
-  return { messages, truncated, senders: list };
+  return { messages, truncated, senders: list, skipped };
 }
 
 export async function scanOrderAttachments(messages, { signal, onProgress, readPdf } = {}) {
