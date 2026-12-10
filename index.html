@@ -1592,13 +1592,15 @@ const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 const sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k));}catch(e){}
 
+// Dates and numbers are coerced to their expected shape before they are ever rendered.
+const _D=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';
 function dbToClient(r){return {id:r.id,name:r.name,clientCode:r.client_code||'',contact:r.contact||'',email:r.email||'',city:r.city||'',mgr:r.mgr||'',
   implementor:r.implementor||'',status:r.status||'Not started',modules:r.modules||[],
-  grade:r.grade||0,todo:r.todo||'',
+  grade:Math.max(0,Math.min(5,parseInt(r.grade,10)||0)),todo:r.todo||'',
   ...((()=>{const raw=r.comment||'';let log=[];try{const p=JSON.parse(raw);if(Array.isArray(p))log=p;}catch(e){if(raw)log=[{text:raw,ts:null,user:''}];}return{comment:log.length?log[0].text:'',commentLog:log};})()),
-  vatDate:r.vat_date||'',
-  vatDone:r.vat_done||false,stkDate:r.stk_date||'',stkDone:r.stk_done||false,
-  liveDate:r.live_date||'',progress:r.progress||0,nextFollowupDate:r.next_followup_date||''};}
+  vatDate:_D(r.vat_date),
+  vatDone:!!r.vat_done,stkDate:_D(r.stk_date),stkDone:!!r.stk_done,
+  liveDate:_D(r.live_date),progress:Math.max(0,Math.min(100,Number(r.progress)||0)),nextFollowupDate:_D(r.next_followup_date)};}
 function clientToDb(c){const d=v=>v||null;
   return {id:c.id,name:c.name,client_code:c.clientCode||'',contact:c.contact||'',email:c.email||'',city:c.city||'',mgr:c.mgr||'',
   implementor:c.implementor||'',status:c.status||'Not started',modules:c.modules||[],
@@ -3666,7 +3668,7 @@ function renderHomeDashboard(){
             onclick="event.stopPropagation();wlTipHide();goClients({impl:this.closest('.hv-wl-row').dataset.impl,status:'${s}'})"></div>`;
         }).join('');
         return`<div class="hv-wl-row" data-impl="${esc(im.name)}" onclick="goClients({impl:this.dataset.impl})">
-          <div class="hv-wl-av" style="background:${im.color}">${im.name.slice(0,2).toUpperCase()}</div>
+          <div class="hv-wl-av" style="background:${im.color}">${esc(im.name.slice(0,2).toUpperCase())}</div>
           <div class="hv-wl-name">${esc(displayName)}${im.isMe?'<span class="hv-pc-you" style="margin-left:4px">you</span>':''}</div>
           <div class="hv-wl-track" style="animation-delay:${idx*0.07}s">${segs}</div>
           <div class="hv-wl-count">${im.active}</div>
