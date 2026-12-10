@@ -145,3 +145,41 @@ DROP FUNCTION IF EXISTS public.admin_delete_user(uuid);
 DROP FUNCTION IF EXISTS public.admin_update_user(uuid, text, text, text, text);
 
 NOTIFY pgrst, 'reload schema';
+
+-- ── Added later (applied 2026-12-10) ───────────────────────────────────────────
+-- restore_deleted_item also requires a live staff account (see 15_deleted_items.sql).
+DO $$
+DECLARE src text;
+BEGIN
+  SELECT pg_get_functiondef('public.restore_deleted_item(bigint)'::regprocedure) INTO src;
+  IF position('client_monitor_private.is_staff()' in src) = 0 THEN
+    src := replace(src,
+      $a$AND COALESCE(auth.jwt() ->> 'is_anonymous', 'false') = 'false') THEN$a$,
+      $b$AND COALESCE(auth.jwt() ->> 'is_anonymous', 'false') = 'false'
+          AND client_monitor_private.is_staff()) THEN$b$);
+    EXECUTE src;
+  END IF;
+END $$;
+
+-- Accounts without admin rights cannot delete many clients / implementors / modules in one
+-- request (the app only deletes one at a time). Child tables are left out because deleting
+-- a client cascades to its tasks and projects.
+CREATE OR REPLACE FUNCTION client_monitor_private.limit_bulk_delete()
+RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $$
+BEGIN
+  IF current_user = 'authenticated'
+     AND COALESCE(auth.jwt() -> 'app_metadata' ->> 'role', '') <> 'admin'
+     AND (SELECT count(*) FROM deleted_rows) > 5 THEN
+    RAISE EXCEPTION 'Deleting many rows at once needs an administrator.';
+  END IF;
+  RETURN NULL;
+END $$;
+REVOKE ALL ON FUNCTION client_monitor_private.limit_bulk_delete() FROM PUBLIC, anon, authenticated;
+DO $$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['clients','implementors','modules'] LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS cm_limit_bulk_delete ON public.%I', t);
+    EXECUTE format('CREATE TRIGGER cm_limit_bulk_delete AFTER DELETE ON public.%I REFERENCING OLD TABLE AS deleted_rows FOR EACH STATEMENT EXECUTE FUNCTION client_monitor_private.limit_bulk_delete()', t);
+  END LOOP;
+END $$;

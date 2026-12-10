@@ -16,7 +16,7 @@ const clean = (value: unknown, max: number) => typeof value === 'string' ? value
 const USERNAME_RE = /^[a-zA-Z0-9._@-]{1,100}$/;
 const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
 // Identity lives in app_metadata (only this function can change it); user_metadata is user-editable.
-const nameOf = (u: any) => clean(u?.app_metadata?.username, 100) || clean(u?.user_metadata?.username, 100) || (u?.email || '').split('@')[0];
+const nameOf = (u: any) => clean(u?.app_metadata?.username, 100) || (u?.email || '').split('@')[0];
 const fullNameOf = (u: any) => clean(u?.app_metadata?.full_name, 200) || clean(u?.user_metadata?.full_name, 200);
 
 Deno.serve(async (req) => {
@@ -51,8 +51,13 @@ Deno.serve(async (req) => {
     if (listError) throw listError;
     const users = listData.users;
     const adminCount = users.filter((u) => u.app_metadata?.role === 'admin').length;
-    const usernameTaken = (name: string, exceptId = '') =>
-      users.some((u) => u.id !== exceptId && nameOf(u).toLowerCase() === name.toLowerCase());
+    // A username is taken if it equals another account's username OR its sign-in name (the part of the
+    // email before the @), because the login lookup accepts both.
+    const usernameTaken = (name: string, exceptId = '') => {
+      const n = name.toLowerCase();
+      return users.some((u) => u.id !== exceptId &&
+        (nameOf(u).toLowerCase() === n || (u.email || '').toLowerCase() === n + '@avps.local'));
+    };
     // Written with the service role, so the log entry can't be forged or skipped by the browser.
     const log = (detail: string) => admin.from('audit_log').insert({
       ts: new Date().toISOString(), user: nameOf(caller), action: 'User', target: nameOf(caller), detail: detail.slice(0, 500),

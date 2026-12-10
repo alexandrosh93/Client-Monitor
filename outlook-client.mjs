@@ -1,6 +1,6 @@
 import { PublicClientApplication, InteractionRequiredAuthError } from './vendor/msal-browser.js';
-import { senderList } from './email-leads.mjs?v=sec-20261210';
-import { isPdfAttachment } from './software-orders.mjs?v=sec-20261210';
+import { senderList } from './email-leads.mjs?v=sec-20261211';
+import { isPdfAttachment } from './software-orders.mjs?v=sec-20261211';
 
 const scopes = ['Mail.Read'];
 let instance;
@@ -59,10 +59,12 @@ export function senderLooksForged(message) {
 async function excludedFolderIds(accessToken, signal) {
   const ids = new Set();
   for (const folder of ['junkemail', 'deleteditems']) {
-    try {
-      const response = await fetch('https://graph.microsoft.com/v1.0/me/mailFolders/' + folder + '?$select=id', { signal, headers: { Authorization: 'Bearer ' + accessToken } });
-      if (response.ok) { const data = await response.json(); if (data && typeof data.id === 'string') ids.add(data.id); }
-    } catch (error) { if (error?.name === 'AbortError') throw error; }
+    const response = await fetch('https://graph.microsoft.com/v1.0/me/mailFolders/' + folder + '?$select=id', { signal, headers: { Authorization: 'Bearer ' + accessToken } });
+    // Fail closed: without knowing which folders are Junk / Deleted, nothing is searched.
+    if (!response.ok) throw new Error('Could not identify the Junk and Deleted Items folders (' + response.status + '). Search again later.');
+    const data = await response.json();
+    if (!data || typeof data.id !== 'string') throw new Error('Outlook returned an unexpected folder response.');
+    ids.add(data.id);
   }
   return ids;
 }
