@@ -5,8 +5,8 @@
   const STATUSES = ['To do', 'In progress', 'Blocked', 'Done'];
   const PRIORITIES = ['Low', 'Normal', 'High', 'Urgent'];
   const PRIO_RANK = { Urgent: 0, High: 1, Normal: 2, Low: 3 };
-  const PRIO_COLOR = { Low: '#9ca3af', Normal: '#3b6cc7', High: '#f59e0b', Urgent: '#dc2626' };
-  const STATUS_COLOR = { 'To do': '#9ca3af', 'In progress': '#3b6cc7', 'Blocked': '#dc2626', 'Done': '#10b981' };
+  const PRIO_COLOR = { Low: '#6b7280', Normal: '#3b6cc7', High: '#b45309', Urgent: '#dc2626' };
+  const STATUS_COLOR = { 'To do': '#6b7280', 'In progress': '#3b6cc7', 'Blocked': '#dc2626', 'Done': '#047857' };
   const AV = ['#3b6cc7', '#8b5cf6', '#f59e0b', '#10b981', '#ec4899', '#06b6d4', '#ef4444', '#6366f1'];
   const PRESETS = ['Kickoff meeting', 'Collect client requirements', 'Install server / environment', 'Company & chart of accounts setup', 'Data migration', 'User training', 'UAT / testing with client', 'Go-live', 'Post go-live follow-up', 'VAT setup & test', 'Stock take', 'Support request'];
   const GENERAL = 'General';
@@ -286,7 +286,7 @@
       <div class="tk-head"><div><div class="tk-h1">Tasks</div><div class="tk-muted">${openTasks.length} open${overdue ? ` · <span class="tk-late">${overdue} overdue</span>` : ''}</div></div>
         <div class="tk-toggle"><button class="${mode === 'list' ? 'on' : ''}" data-mode="list">☰ List</button><button class="${mode === 'board' ? 'on' : ''}" data-mode="board">▥ Board</button><button class="${mode === 'calendar' ? 'on' : ''}" data-mode="calendar">▦ Calendar</button></div></div>
       <form class="tk-add" id="tk-add">
-        <input name="title" list="tk-presets" placeholder="Add a task and press Enter  (shortcut: C)" autocomplete="off">
+        <input name="title" list="tk-presets" placeholder="${matchMedia('(pointer:coarse)').matches ? 'Add a task…' : 'Add a task and press Enter  (shortcut: C)'}" autocomplete="off">
         <button class="tk-btn">Add</button>
         <button type="button" class="tk-chip" data-add-more>${addOpen ? 'Less ▴' : 'Options ▾'}</button>
         <div class="tk-add-more${addOpen ? ' open' : ''}">
