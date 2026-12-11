@@ -346,3 +346,20 @@
   .xbar>.xbar-grade,.xbar>.mods-card{grid-column:auto!important}
   .xbar .xbar-grade .star-edit span{padding:2px 3px}
 }
+
+/* Calmer client list (desktop / tablet): fewer colours and boxes, so the eye only meets name, comment and the numbers */
+@media screen and (min-width:601px){
+  #list .client-row{border-radius:8px;box-shadow:none;margin-bottom:3px;transition:background .15s,border-color .15s}
+  #list .client-row:hover{box-shadow:none;transform:none;border-color:var(--border-md);background:#fbfcfe}
+  #list .client-row .row-header .mod.on{background:none!important;border:none!important;padding:0!important;color:var(--text-2)!important;font:500 12px 'DM Sans',sans-serif!important}
+  #list .client-row .row-header .rh-modules{gap:12px}
+  #list .client-row .row-header .rh-mgr,#list .client-row .row-header .rh-impl{background:none!important;border:none!important;padding:0!important;font:600 12px 'DM Sans',sans-serif!important;color:var(--text-2)!important}
+  #list .client-row .row-header .rh-impl{color:var(--text-3)!important;font-weight:500!important}
+  #list .client-row .row-header .rh-name{font-weight:600}
+  #list .client-row .row-header .rh-note{color:var(--text-3)}
+  #list .client-row .row-header .rh-grade .gs{font-size:11px;color:#e2e0d8}
+  #list .client-row .row-header .rh-grade .gs.lit{color:#d9a23a}
+  #list .client-row .row-header .progress-track{height:4px}
+  #list .client-row .row-header .progress-pct{font-size:11px;color:var(--text-3)!important;font-weight:500}
+  #list .client-row .row-header .rh-status{background:none!important;border:1px solid var(--border-md)!important;color:var(--text-2)!important;font-weight:500}
+}
