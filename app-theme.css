@@ -381,8 +381,8 @@
   #list:has(.group-label[data-status]) .colhead{grid-template-columns:minmax(0,1fr) 190px 112px 76px 42px 42px 14px}
   #list:has(.group-label[data-status]) .colhead .ch-status{display:none}
 }
-/* 2 · reminders: one slim card, a line each for VAT and Stock Take */
-@media screen and (min-width:601px){
+/* 2 · reminders: one slim card, a line each for VAT and Stock Take (all screens) */
+@media screen{
   #rem-bar{display:none;margin:12px 1.25rem 0;box-sizing:border-box}
   #rem-bar:has(#vat-banner[style*="block"]),#rem-bar:has(#stk-banner[style*="block"]){display:block}
   #rem-bar>#vat-banner,#rem-bar>#stk-banner{background:#fff;border:1px solid var(--border);border-left-width:3px;border-radius:8px;padding:.3rem .8rem;margin-bottom:6px}
@@ -397,12 +397,23 @@
 }
 @media print{#rem-bar{display:none!important}.colhead{display:none!important}}
 
-/* Rows of one group read as a single block with hairline separators (desktop / tablet) */
-@media screen and (min-width:601px){
+/* Rows of one group read as a single block with hairline separators (all screens) */
+@media screen{
   #list .client-row{margin-bottom:0;border-radius:0;border-top-width:0;border-color:var(--border)}
   #list :is(.group-label,.colhead)+.client-row{border-top-width:1px;border-radius:8px 8px 0 0}
   #list .client-row:not(:has(+ .client-row)){border-radius:0 0 8px 8px}
   #list :is(.group-label,.colhead)+.client-row:not(:has(+ .client-row)){border-radius:8px}
-  #list .client-row .row-header{padding-top:.5rem;padding-bottom:.5rem}
+  #list .client-row{box-shadow:none}
+  #list .client-row:hover{transform:none;box-shadow:none}
   #list .client-row.expanded{box-shadow:0 2px 10px rgba(20,40,80,.08)}
+}
+
+@media screen and (min-width:601px){#list .client-row .row-header{padding-top:.5rem;padding-bottom:.5rem}}
+@media screen and (max-width:768px){.colhead{display:none!important}}
+
+@media screen and (max-width:600px){
+  #rem-bar{margin:8px .75rem 0!important;width:auto!important}
+  #rem-bar #vat-banner-title,#rem-bar #stk-banner-title{font-size:12px}
+  #rem-bar #vat-banner,#rem-bar #stk-banner{padding:.3rem .6rem!important}
+  #rem-bar .vat-banner-dismiss{margin:0}
 }
