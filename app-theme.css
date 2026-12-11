@@ -481,3 +481,11 @@ html body #sidemenu .sm-acts button{background:none!important;border:0!important
 html body #sidemenu.minimized #sidemenu-toggle{background:rgba(255,255,255,.07)!important}
 html body #sidemenu.minimized #sidemenu-toggle:hover{background:rgba(255,255,255,.14)!important}
 html body #sidemenu .smenu-item[style*="display:none"],html body #sidemenu .smenu-item[style*="display: none"]{display:none!important}
+
+/* rail: only the everyday pages; Manage and System open from the "More" button / the expanded menu */
+html body #sidemenu .smenu-more{display:none!important}
+html body #sidemenu.minimized .smenu-more{display:flex!important}
+html body #sidemenu.minimized .sec-rail-off,
+html body #sidemenu.minimized .smenu-item[data-sec=man]:not(.smenu-more),
+html body #sidemenu.minimized .smenu-item[data-sec=sys]{display:none!important}
+html body #sidemenu.minimized .smenu-section:not(.sec-rail-off){display:block!important}
