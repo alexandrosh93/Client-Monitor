@@ -968,7 +968,7 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
 .hv-fu-act button:hover{background:var(--bg,#f4f5f7)}
 @media(max-width:600px){.hv-event:has(.hv-fu-act){flex-wrap:wrap}.hv-fu-act{width:100%;margin-left:0;margin-top:4px}}
 </style>
-<link rel="stylesheet" href="app-theme.css?v=ux-20261216">
+<link rel="stylesheet" href="app-theme.css?v=ux-20261218">
 </head>
 <body>
 
@@ -2453,50 +2453,22 @@ function buildRow(c){
     </div>
     ${notesForPdf}
     <div class="expand-panel">
-      <div class="xgrid">
-        <div>
-          <div class="xlbl">Company name</div>
-          <input type="text" class="xinput" value="${esc(c.name)}" placeholder="Company Ltd" onchange="fld(${c.id},'name',this.value)">
+      <!-- summary bar: the things shown on the row above, editable here -->
+      <div class="xbar no-print">
+        <div class="date-card xbar-prog">
+          <div class="xlbl">Progress</div>
+          <div class="xprog">
+<div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">
+          <input type="range" min="0" max="100" step="5" value="${c.progress||0}"
+            style="flex:1;min-width:80px;max-width:220px;accent-color:${prog.color};cursor:pointer"
+            oninput="updateProgress(${c.id},this.value,this)"
+            onchange="auditProgress(${c.id},this.value)"
+          >
+          <span id="prog-lbl-${c.id}" style="font-size:13px;font-weight:700;color:${prog.color};min-width:36px">${prog.pct}%</span>
         </div>
-        <div>
-          <div class="xlbl">Client ID</div>
-          <input type="text" class="xinput" maxlength="100" value="${esc(c.clientCode||'')}" placeholder="From Software Order" onchange="fld(${c.id},'clientCode',this.value.trim())">
+          </div>
         </div>
-        <div>
-          <div class="xlbl">Status</div>
-          <select class="xsel" onchange="fld(${c.id},'status',this.value)">
-            ${S_ORDER.map(s=>`<option${c.status===s?' selected':''}>${esc(s)}</option>`).join('')}
-          </select>
-        </div>
-        <div>
-          <div class="xlbl">Main contact</div>
-          <input type="text" class="xinput" value="${esc(c.contact||'')}" placeholder="Full name" onchange="fld(${c.id},'contact',this.value)">
-        </div>
-        <div>
-          <div class="xlbl">Client email</div>
-          <input type="email" class="xinput" value="${esc(c.email||'')}" placeholder="client@company.com" onchange="fldClientEmail(${c.id},this)">
-        </div>
-        <div>
-          <div class="xlbl">Manager</div>
-          <select class="xsel" onchange="fld(${c.id},'mgr',this.value)">
-            <option${c.mgr==='VT'?' selected':''}>VT</option>
-            <option${c.mgr==='AK'?' selected':''}>AK</option>
-          </select>
-        </div>
-        <div>
-          <div class="xlbl">Implementor</div>
-          <select class="xsel impl-sel" onchange="fld(${c.id},'implementor',this.value)">
-            ${implOptions(c.implementor||'')}
-          </select>
-        </div>
-        <div>
-          <div class="xlbl">City</div>
-          <select class="xsel" onchange="fld(${c.id},'city',this.value)">
-            <option${c.city==='Limassol'?' selected':''}>Limassol</option>
-            <option${c.city==='Paphos'?' selected':''}>Paphos</option>
-          </select>
-        </div>
-        <div>
+        <div class="date-card xbar-grade">
           <div class="xlbl">Grade</div>
           <div class="grade-line">
             <div class="star-edit" id="se-${c.id}">
@@ -2505,8 +2477,20 @@ function buildRow(c){
             <span class="grade-val">${c.grade?c.grade+'/5':'—'}</span>
           </div>
         </div>
+        <div class="date-card mods-card">
+          <div class="xlbl" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.2rem">
+            Modules
+            <span class="no-print" onclick="toggleModEdit(${c.id})" id="med-lnk-${c.id}" style="font-size:10px;font-weight:500;color:var(--accent);cursor:pointer;text-transform:none;letter-spacing:0">edit</span>
+          </div>
+          <div id="mod-view-${c.id}" style="display:flex;flex-wrap:wrap;gap:4px">${activeModsDisplay}</div>
+          <div id="mod-edit-${c.id}" style="display:none;margin-top:4px">
+            <div class="mod-toggle-row">${allModToggles}</div>
+            <button onclick="toggleModEdit(${c.id})" style="margin-top:5px;font-family:'DM Sans',sans-serif;font-size:11px;padding:3px 12px;border:none;border-radius:5px;background:var(--accent);color:#fff;cursor:pointer;font-weight:500">done</button>
+          </div>
+        </div>
       </div>
-
+      <div class="xbody">
+        <div class="xmain">
       <!-- DATES ROW -->
       <div class="xgrid dates-row">
         <div class="date-card live-cell">
@@ -2548,23 +2532,8 @@ function buildRow(c){
             <button class="reminder-clear no-print" onclick="clearReminder(${c.id},'followup')" title="Clear date">×</button>
           </div>
         </div>
-
-        <!-- MODULES inline after dates -->
-        <div class="date-card mods-card">
-          <div class="xlbl" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.2rem">
-            Modules
-            <span class="no-print" onclick="toggleModEdit(${c.id})" id="med-lnk-${c.id}" style="font-size:10px;font-weight:500;color:var(--accent);cursor:pointer;text-transform:none;letter-spacing:0">edit</span>
-          </div>
-          <div id="mod-view-${c.id}" style="display:flex;flex-wrap:wrap;gap:4px">${activeModsDisplay}</div>
-          <div id="mod-edit-${c.id}" style="display:none;margin-top:4px">
-            <div class="mod-toggle-row">${allModToggles}</div>
-            <button onclick="toggleModEdit(${c.id})" style="margin-top:5px;font-family:'DM Sans',sans-serif;font-size:11px;padding:3px 12px;border:none;border-radius:5px;background:var(--accent);color:#fff;cursor:pointer;font-weight:500">done</button>
-          </div>
-        </div>
       </div>
-
-      <!-- COMMENTS + TODO — same style, tall boxes -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.5rem">
+          <div class="xcomments">
         <div>
           <div class="xlbl">Comments</div>
           <div class="clog-add">
@@ -2573,18 +2542,60 @@ function buildRow(c){
           </div>
           <div class="clog" id="clog-${c.id}">${renderClogHtml(c)}</div>
         </div>
+          </div>
         <div class="ctk no-print" data-ctk="${c.id}" style="grid-column:auto;min-width:0;align-self:start;margin-top:0"></div>
-      </div>
-      <div class="xactions no-print" style="justify-content:space-between;align-items:center">
-        <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">
-          <span style="font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap">Progress</span>
-          <input type="range" min="0" max="100" step="5" value="${c.progress||0}"
-            style="flex:1;min-width:80px;max-width:220px;accent-color:${prog.color};cursor:pointer"
-            oninput="updateProgress(${c.id},this.value,this)"
-            onchange="auditProgress(${c.id},this.value)"
-          >
-          <span id="prog-lbl-${c.id}" style="font-size:13px;font-weight:700;color:${prog.color};min-width:36px">${prog.pct}%</span>
         </div>
+        <div class="xside">
+          <div class="xcard xdetails-card">
+            <div class="xcard-h">Client details</div>
+            <div class="xgrid xdetails">
+        <div>
+          <div class="xlbl">Company name</div>
+          <input type="text" class="xinput" value="${esc(c.name)}" placeholder="Company Ltd" onchange="fld(${c.id},'name',this.value)">
+        </div>
+        <div>
+          <div class="xlbl">Status</div>
+          <select class="xsel" onchange="fld(${c.id},'status',this.value)">
+            ${S_ORDER.map(s=>`<option${c.status===s?' selected':''}>${esc(s)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <div class="xlbl">Manager</div>
+          <select class="xsel" onchange="fld(${c.id},'mgr',this.value)">
+            <option${c.mgr==='VT'?' selected':''}>VT</option>
+            <option${c.mgr==='AK'?' selected':''}>AK</option>
+          </select>
+        </div>
+        <div>
+          <div class="xlbl">Implementor</div>
+          <select class="xsel impl-sel" onchange="fld(${c.id},'implementor',this.value)">
+            ${implOptions(c.implementor||'')}
+          </select>
+        </div>
+        <div>
+          <div class="xlbl">City</div>
+          <select class="xsel" onchange="fld(${c.id},'city',this.value)">
+            <option${c.city==='Limassol'?' selected':''}>Limassol</option>
+            <option${c.city==='Paphos'?' selected':''}>Paphos</option>
+          </select>
+        </div>
+        <div>
+          <div class="xlbl">Main contact</div>
+          <input type="text" class="xinput" value="${esc(c.contact||'')}" placeholder="Full name" onchange="fld(${c.id},'contact',this.value)">
+        </div>
+        <div>
+          <div class="xlbl">Client ID</div>
+          <input type="text" class="xinput" maxlength="100" value="${esc(c.clientCode||'')}" placeholder="From Software Order" onchange="fld(${c.id},'clientCode',this.value.trim())">
+        </div>
+        <div>
+          <div class="xlbl">Client email</div>
+          <input type="email" class="xinput" value="${esc(c.email||'')}" placeholder="client@company.com" onchange="fldClientEmail(${c.id},this)">
+        </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="xactions no-print">
         <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
           <button class="btn-primary" onclick="event.stopPropagation();openClientWorkspace(${c.id})">Open Client Workspace</button>
           <button class="btn-del-sm" onclick="delClient(${c.id})">Delete client</button>

@@ -194,8 +194,6 @@
   #search:not(:focus){width:44px!important}
 
   /* expanded client card: two columns, bigger fields */
-  .expand-panel>.xgrid:first-child{grid-template-columns:1fr 1fr!important}
-  .expand-panel>.xgrid:first-child>div:is(:nth-child(1),:nth-child(4),:nth-child(5)){grid-column:1/-1}
   .xlbl{font-size:11px!important}
   .xinput,.xsel,.date-card .xdate,.clog-add input{min-height:40px;font-size:14px!important}
   .date-card .xdate{font-size:13px!important;padding:4px 6px!important}
@@ -250,27 +248,37 @@
   #list:has(.group-label[data-status]) .row-header{grid-template-columns:minmax(0,1fr) 190px 112px 76px 42px 42px 14px}
 }
 
-/* Opened client (desktop): what people act on comes first.
-   1 dates + modules  ·  2 comments and tasks  ·  3 client details  ·  4 progress and actions.
-   (Status, manager, implementor and stars are already on the row header above.) */
-@media screen and (min-width:769px){
-  .client-row.expanded .expand-panel{display:flex;flex-direction:column}
-  .expand-panel>.dates-row{order:1;margin-top:0!important}
-  .expand-panel>div[style*="grid-template-columns:1fr 1fr"]{order:2;grid-template-columns:3fr 2fr!important}
-  .expand-panel>.xgrid:first-child{order:3;grid-template-columns:repeat(5,minmax(0,1fr))!important;margin-top:1.1rem;padding-top:.8rem;border-top:1px solid var(--border);gap:.5rem .9rem}
-  .expand-panel>.xactions{order:4}
-  /* inside the dates row: follow-up first, live date after the reminders */
-  .dates-row>.followup-cell{order:1}.dates-row>.vat-cell{order:2}.dates-row>.stk-cell{order:3}.dates-row>.live-cell{order:4}.dates-row>.mods-card{order:5}
-  /* details: name, client ID, contact, email on the first line; status … grade on the second */
-  .expand-panel>.xgrid:first-child::before{content:"Client details";grid-column:1/-1;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
-  .expand-panel>.xgrid:first-child>div:nth-child(1){order:1;grid-column:span 2}
-  .expand-panel>.xgrid:first-child>div:nth-child(2){order:2}
-  .expand-panel>.xgrid:first-child>div:nth-child(4){order:3}
-  .expand-panel>.xgrid:first-child>div:nth-child(5){order:4}
-  .expand-panel>.xgrid:first-child>div:nth-child(3){order:5}
-  .expand-panel>.xgrid:first-child>div:nth-child(6){order:6}
-  .expand-panel>.xgrid:first-child>div:nth-child(7){order:7}
-  .expand-panel>.xgrid:first-child>div:nth-child(8){order:8}
-  .expand-panel>.xgrid:first-child>div:nth-child(9){order:9}
-  .expand-panel>.xgrid:first-child::before{order:0}
+/* ═══════ Opened client — layout ═══════
+   Summary bar (progress · grade · modules), then a two-column body:
+   left  = reminders + comments (what people act on),  right = tasks + client details.
+   Narrow screens stack the same blocks in the same order. */
+.expand-panel{display:none;flex-direction:column;gap:.8rem}
+.client-row.expanded .expand-panel{display:flex}
+.xbar{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr) minmax(0,5fr);gap:.6rem;align-items:stretch}
+.xbar .date-card{min-width:0}
+.xprog{display:flex;align-items:center;gap:10px;min-height:28px}
+.xprog>div{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.xprog input[type=range]{max-width:none!important}
+.xbody{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:.8rem;align-items:start}
+.xmain,.xside{display:flex;flex-direction:column;gap:.8rem;min-width:0}
+.xmain .dates-row{margin-top:0!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media(max-width:1250px){.xmain .dates-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.xcomments{background:#fff;border:1px solid var(--border);border-radius:8px;padding:.6rem .75rem}
+.xcard{background:#fff;border:1px solid var(--border);border-radius:8px;padding:.6rem .75rem}
+.xcard-h{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);margin-bottom:.45rem}
+.xdetails{grid-template-columns:1fr 1fr!important;gap:.5rem .8rem!important}
+.xdetails>div:first-child,.xdetails>div:last-child{grid-column:1/-1}
+.xside .ctk{min-height:0!important}
+.expand-panel .xactions{margin:0!important;padding:.2rem 0 0!important;border:0!important;justify-content:flex-end}
+.xmain .ctk{align-self:stretch!important;width:auto}
+@media(max-width:768px){
+  .xbody{grid-template-columns:1fr}
+  .xbar{grid-template-columns:1fr 1fr}
+  .xbar>.xbar-prog{grid-column:1/-1}
+  .xbar>.mods-card{grid-column:1/-1}
+  .xmain .dates-row{grid-template-columns:1fr 1fr!important}
+}
+@media(max-width:600px){
+  .xbar{grid-template-columns:1fr}
+  .xbar>.xbar-grade{grid-column:1/-1}
 }
