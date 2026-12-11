@@ -521,3 +521,34 @@ html body #sidemenu .sidemenu-ghost img{filter:brightness(0) invert(18%) sepia(5
 html body #sidemenu #sidemenu-user .sm-acts button{background:none!important;border:0!important;color:#6f84a6!important;padding:0!important}
 html body #sidemenu #sidemenu-user .sm-acts button:hover{background:none!important;color:#16294d!important}
 html body #sidemenu #sidemenu-user .sm-acts button.out:hover{color:#c23a3a!important}
+
+/* ═══════ Side menu: dark glass (frosted navy) ═══════ */
+html body #sidemenu{background:linear-gradient(180deg,rgba(28,52,98,.86) 0%,rgba(14,30,62,.9) 100%)!important;-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border-right:1px solid rgba(255,255,255,.14)!important;box-shadow:inset -1px 0 0 rgba(255,255,255,.04),6px 0 24px rgba(10,22,48,.10)!important;color:#c3cfe6}
+html body #sidemenu .sidemenu-brand{background:rgba(255,255,255,.06)!important;border-bottom:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+html body #sidemenu .sm-mark{background:rgba(255,255,255,.95);color:#13264a;box-shadow:0 2px 8px rgba(8,18,40,.25)}
+html body #sidemenu .sm-name{color:#fff}
+html body #sidemenu .sm-sub{color:#8ea0c4}
+html body #sidemenu #sidemenu-toggle{color:#9fb0d0}
+html body #sidemenu #sidemenu-toggle:hover{background:rgba(255,255,255,.12)!important;color:#fff}
+html body #sidemenu.minimized #sidemenu-toggle{background:rgba(255,255,255,.09)!important}
+html body #sidemenu.minimized #sidemenu-toggle:hover{background:rgba(255,255,255,.18)!important}
+html body #sidemenu .smenu-section{color:#7487ad!important}
+html body #sidemenu.minimized .smenu-section{background:rgba(255,255,255,.12)}
+html body #sidemenu .smenu-item{color:#c3cfe6!important;--ico:#9ec1ff}
+html body #sidemenu .smenu-item[data-sec=mon]{--ico:#f0c36d}
+html body #sidemenu .smenu-item[data-sec=man],html body #sidemenu .smenu-item[data-sec=sys]{--ico:#9aabc9}
+html body #sidemenu .smenu-item:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}
+html body #sidemenu .smenu-item.on{background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.12),0 2px 10px rgba(8,18,40,.18)}
+html body #sidemenu .smenu-item.on::before{background:#8cb8ff}
+html body #sidemenu .smenu-item.on svg,html body #sidemenu .smenu-item.on>span[aria-hidden]{color:#fff}
+html body #sidemenu .sidemenu-sync,html body #sidemenu #sync-label-side{color:#8ea0c4!important}
+html body #sidemenu #sidemenu-user{border-top:1px solid rgba(255,255,255,.1)!important}
+html body #sidemenu .sm-av{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+html body #sidemenu #sidemenu-user-label{color:#fff!important}
+html body #sidemenu #sidemenu-user .sm-acts button{color:#8ea0c4!important}
+html body #sidemenu #sidemenu-user .sm-acts button:hover{color:#fff!important}
+html body #sidemenu #sidemenu-user .sm-acts button.out:hover{color:#ff9d9d!important}
+html body #sidemenu .sidemenu-footer{color:#6678a0!important}
+html body #sidemenu .sidemenu-ghost{color:#fff;opacity:.15}
+html body #sidemenu .sidemenu-ghost img{filter:none}
+html body #sidemenu .sync-dot{filter:brightness(2.6) saturate(1.3)}
