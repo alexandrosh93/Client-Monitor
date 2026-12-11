@@ -233,10 +233,11 @@
   .view-btn .vb-lbl{max-width:120px;opacity:1;margin-left:6px;transform:none}
 }
 
-/* Desktop client list: every column starts at the same x on every row */
+/* Desktop client list: columns line up on every row; name, stars, progress and modules read as one
+   left block (no empty stretches between them), manager / implementor / status sit together on the right */
 @media screen and (min-width:769px){
-  .row-header{grid-template-columns:minmax(0,1fr) 76px 104px 270px 42px 42px 136px 14px}
-  .rh-modules{justify-content:flex-end;overflow:hidden}
+  .row-header{grid-template-columns:minmax(190px,32%) 76px 104px minmax(0,1fr) 42px 42px 136px 14px}
+  .rh-modules{justify-content:flex-start;overflow:hidden}
   .rh-mgr,.rh-impl{text-align:center;justify-self:center}
   .rh-status{justify-self:start}
   .rh-grade{justify-content:flex-start}
