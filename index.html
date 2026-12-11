@@ -968,7 +968,7 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
 .hv-fu-act button:hover{background:var(--bg,#f4f5f7)}
 @media(max-width:600px){.hv-event:has(.hv-fu-act){flex-wrap:wrap}.hv-fu-act{width:100%;margin-left:0;margin-top:4px}}
 </style>
-<link rel="stylesheet" href="app-theme.css?v=glass-20270115">
+<link rel="stylesheet" href="app-theme.css?v=glass-20270117">
 </head>
 <body>
 
@@ -1711,49 +1711,15 @@ function toggleSideMenuMinimized(){
 }
 
 function closeSideMenuAfterAction(){
-  // Desktop returns to the icon rail. Mobile closes fully so the screen is not restricted.
-  minimizeSideMenu();
+  // An opened menu on desktop stays open until it is closed with its own button.
+  // On phones the drawer closes so it does not cover the screen.
+  if(isMobileMenu())minimizeSideMenu();
 }
 
 function closeSideMenu(){
   // Desktop collapses to icons only. Mobile slides the menu completely off-screen.
   minimizeSideMenu();
 }
-
-/* collapsed menu: hovering an icon opens a small pill with the icon and its name */
-(function(){
-  const fine=window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches;
-  if(!fine)return;
-  document.addEventListener('DOMContentLoaded',()=>{
-    const menu=document.getElementById('sidemenu');if(!menu)return;
-    const tip=document.createElement('div');tip.id='rail-tip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
-    let cur=null,timer=0;
-    const hide=()=>{clearTimeout(timer);cur=null;tip.classList.remove('show');};
-    const show=btn=>{
-      if(!menu.classList.contains('minimized'))return;
-      const lab=btn.querySelector('.smenu-label');if(!lab)return;
-      const ico=btn.querySelector('svg,span[aria-hidden]');
-      const r=btn.getBoundingClientRect();
-      tip.innerHTML='';
-      if(ico){const c=ico.cloneNode(true);c.removeAttribute('id');tip.appendChild(c);tip.style.setProperty('--tip-ico',getComputedStyle(ico).color);}
-      const t=document.createElement('span');t.textContent=lab.textContent.trim();tip.appendChild(t);
-      tip.classList.toggle('on',btn.classList.contains('on'));
-      tip.style.left=r.left+'px';tip.style.top=(r.top+r.height/2-20)+'px';
-      cur=btn;
-      tip.classList.remove('show');void tip.offsetWidth;tip.classList.add('show');
-    };
-    menu.addEventListener('mouseover',e=>{
-      const b=e.target.closest&&e.target.closest('.smenu-item');
-      if(!b){hide();return;}
-      if(b===cur)return;
-      clearTimeout(timer);timer=setTimeout(()=>show(b),cur?0:120);
-    });
-    menu.addEventListener('mouseleave',hide);
-    menu.addEventListener('scroll',hide);
-    menu.addEventListener('click',hide);
-    window.addEventListener('blur',hide);
-  });
-})();
 
 /* highlight the menu entry of the page that is open */
 function updateSideActive(){
