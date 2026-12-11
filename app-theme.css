@@ -419,6 +419,6 @@
 }
 
 /* ghost logo at the bottom of the side menu */
-.sidemenu-ghost{display:block;width:64px;height:auto;margin:0 auto .9rem;fill:#fff;opacity:.10;pointer-events:none;flex-shrink:0}
-body.sidemenu-expanded .sidemenu-ghost{width:120px;opacity:.09}
+.sidemenu-ghost{display:block;width:64px;height:auto;margin:0 auto .9rem;opacity:.16;pointer-events:none;user-select:none;flex-shrink:0}
+body.sidemenu-expanded .sidemenu-ghost{width:130px;opacity:.14}
 @media print{.sidemenu-ghost{display:none}}
