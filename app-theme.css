@@ -314,3 +314,10 @@
 @media screen and (max-width:600px){
   body:has(.client-row.expanded) .fab{display:none!important}
 }
+
+/* Tablets and phones: client details first, then progress / grade / modules, then reminders, comments, tasks */
+@media screen and (max-width:768px){
+  .xbody{display:contents}
+  .xside{order:1}.xbar{order:2}.xmain{order:3}.expand-panel>.xactions{order:4}
+  .xdetails-card{margin:0}
+}
