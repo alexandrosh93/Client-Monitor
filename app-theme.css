@@ -125,8 +125,8 @@
   input[aria-invalid="true"],select[aria-invalid="true"]{border-color:#b42318!important;box-shadow:0 0 0 3px rgba(180,35,24,.12)!important}
 
   /* the VAT / Stock Take banners follow the same left offset as the page when the rail is shown */
-  body.sidemenu-pinned #vat-banner,body.sidemenu-pinned #stk-banner{margin-left:112px!important;width:calc(100% - 112px)!important;max-width:calc(100% - 112px)!important;box-sizing:border-box!important}
-  body.sidemenu-expanded #vat-banner,body.sidemenu-expanded #stk-banner{margin-left:270px!important;width:calc(100% - 270px)!important;max-width:calc(100% - 270px)!important;box-sizing:border-box!important}
+  body.sidemenu-pinned #rem-bar{margin-left:calc(112px + 1.25rem)!important;margin-right:1.25rem!important;width:auto!important;max-width:none!important;box-sizing:border-box!important}
+  body.sidemenu-expanded #rem-bar{margin-left:calc(270px + 1.25rem)!important;margin-right:1.25rem!important;width:auto!important;max-width:none!important;box-sizing:border-box!important}
 
   /* calmer progress text + status colours with enough contrast */
   .progress-pct{color:var(--text-2)!important}
@@ -363,3 +363,36 @@
   #list .client-row .row-header .progress-pct{font-size:11px;color:var(--text-3)!important;font-weight:500}
   #list .client-row .row-header .rh-status{background:none!important;border:1px solid var(--border-md)!important;color:var(--text-2)!important;font-weight:500}
 }
+
+/* ═══════ Page redesign (desktop / tablet) ═══════ */
+@media screen and (min-width:769px){
+  /* 1 · the header switch duplicates the side menu */
+  .hdr-actions .view-toggle{display:none!important}
+
+  /* 3 · filters as rounded chips */
+  .toolbar .dd-btn{border-radius:99px;background:#fff;border-color:var(--border-md);padding:0 13px;height:32px;color:var(--text-2);font-weight:500}
+  .toolbar .dd-btn:hover,.toolbar .dd-btn.open{border-color:var(--accent);color:var(--accent)}
+  .toolbar .dd-btn.has-sel{background:#eef4fd;border-color:var(--accent);color:var(--accent)}
+  .toolbar #expand-btn{border-radius:99px;height:32px;padding:0 13px}
+
+  /* 4 · column header above the list */
+  .colhead{display:grid;grid-template-columns:minmax(0,1fr) 190px 112px 76px 42px 42px 136px 14px;gap:10px;padding:.15rem 1rem .1rem;font-size:11px;font-weight:500;color:var(--text-3)}
+  .colhead span:nth-child(5),.colhead span:nth-child(6){text-align:center}
+  #list:has(.group-label[data-status]) .colhead{grid-template-columns:minmax(0,1fr) 190px 112px 76px 42px 42px 14px}
+  #list:has(.group-label[data-status]) .colhead .ch-status{display:none}
+}
+/* 2 · reminders: one slim card, a line each for VAT and Stock Take */
+@media screen and (min-width:601px){
+  #rem-bar{display:none;margin:12px 1.25rem 0;box-sizing:border-box}
+  #rem-bar:has(#vat-banner[style*="block"]),#rem-bar:has(#stk-banner[style*="block"]){display:block}
+  #rem-bar>#vat-banner,#rem-bar>#stk-banner{background:#fff;border:1px solid var(--border);border-left-width:3px;border-radius:8px;padding:.3rem .8rem;margin-bottom:6px}
+  #rem-bar>#vat-banner{border-left-color:#3b82f6}#rem-bar>#stk-banner{border-left-color:#d4a017}
+  #rem-bar .vat-banner-inner,#rem-bar .stk-banner-inner{align-items:center;flex-wrap:nowrap;gap:10px;max-width:none}
+  #rem-bar .vat-banner-icon,#rem-bar .stk-banner-inner>span:first-child{display:none}
+  #rem-bar .vat-banner-text,#rem-bar .stk-banner-inner>div:nth-child(2){display:flex!important;align-items:center;gap:12px;min-width:0;flex:1;flex-wrap:nowrap!important}
+  #rem-bar #vat-banner-title,#rem-bar #stk-banner-title{margin:0!important;white-space:nowrap;flex-shrink:0;font-size:12px}
+  #rem-bar #vat-banner-items,#rem-bar #stk-banner-items{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;min-width:0}
+  #rem-bar #vat-banner-items::-webkit-scrollbar,#rem-bar #stk-banner-items::-webkit-scrollbar{display:none}
+  #rem-bar .vat-chip,#rem-bar .stk-chip{flex-shrink:0}
+}
+@media print{#rem-bar{display:none!important}.colhead{display:none!important}}

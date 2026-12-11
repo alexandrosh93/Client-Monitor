@@ -968,7 +968,7 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
 .hv-fu-act button:hover{background:var(--bg,#f4f5f7)}
 @media(max-width:600px){.hv-event:has(.hv-fu-act){flex-wrap:wrap}.hv-fu-act{width:100%;margin-left:0;margin-top:4px}}
 </style>
-<link rel="stylesheet" href="app-theme.css?v=ux-20261228">
+<link rel="stylesheet" href="app-theme.css?v=ux-20261229">
 </head>
 <body>
 
@@ -1043,6 +1043,10 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
   <button class="smenu-item" onclick="goMyClients();closeSideMenuAfterAction()">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
     <span class="smenu-label">My Clients</span>
+  </button>
+  <button class="smenu-item" id="smenu-dash" onclick="setView('dash');closeSideMenuAfterAction()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    <span class="smenu-label">Dashboard</span>
   </button>
   <button class="smenu-item" id="smenu-tasks" onclick="openTasksView({client:''});closeSideMenuAfterAction()">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -1319,7 +1323,8 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
   </div>
 </div>
 
-<!-- VAT WEEK REMINDER BANNER -->
+<!-- REMINDERS (VAT / Stock Take) -->
+<div id="rem-bar" class="no-print">
 <div id="vat-banner" class="no-print">
   <div class="vat-banner-inner">
     <span class="vat-banner-icon">⚑</span>
@@ -1339,6 +1344,7 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
     </div>
     <span style="font-size:18px;color:#e8d87a;cursor:pointer;padding:0 2px;line-height:1;transition:color .1s;flex-shrink:0" onclick="dismissStkBanner()" title="Dismiss until tomorrow">×</span>
   </div>
+</div>
 </div>
 
 <div class="pdf-hdr" style="display:none;padding:.6cm 1.1cm 0">
@@ -2358,7 +2364,7 @@ function render(){
   } else {
     list.forEach(c=>{html+=buildRow(c);});
   }
-  el.innerHTML=html;
+  el.innerHTML='<div class="colhead no-print" aria-hidden="true"><span>Client</span><span>Modules</span><span>Progress</span><span>Grade</span><span>Mgr</span><span>Impl.</span><span class="ch-status">Status</span><span></span></div>'+html;
   el.querySelectorAll('.client-row').forEach(r=>{
     if(expanded.has(parseInt(r.dataset.id)))r.classList.add('expanded');
   });
