@@ -328,3 +328,10 @@
   .xbar{grid-template-columns:minmax(230px,300px) max-content minmax(0,1fr)}
   .expand-panel .xactions{justify-content:flex-end}
 }
+
+/* progress · grade · modules now sit under the client details (one column, stacked) */
+.xbar{display:flex!important;flex-direction:column;gap:.5rem;grid-template-columns:none!important}
+@media screen and (min-width:769px){
+  .expand-panel>.xbody,.expand-panel>.xactions{margin-left:auto;margin-right:auto}
+  .xbar{max-width:none!important}
+}
