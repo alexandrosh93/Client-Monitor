@@ -418,7 +418,13 @@
   #rem-bar .vat-banner-dismiss{margin:0}
 }
 
-/* ghost logo at the bottom of the side menu */
-.sidemenu-ghost{display:block;width:64px;height:auto;margin:0 auto .9rem;opacity:.16;pointer-events:none;user-select:none;flex-shrink:0}
-body.sidemenu-expanded .sidemenu-ghost{width:130px;opacity:.14}
+/* ghost logo + name at the bottom of the side menu */
+.sidemenu-ghost{display:flex;flex-direction:column;align-items:center;margin:0 auto .9rem;opacity:.16;pointer-events:none;user-select:none;flex-shrink:0;color:#fff}
+.sidemenu-ghost img{display:block;width:64px;height:auto}
+.sidemenu-ghost .sg-t{margin-top:4px;text-align:center;font:700 12px/1.1 'DM Sans',sans-serif;letter-spacing:.01em}
+.sidemenu-ghost .sg-t span{font-weight:600;font-size:11px}
+body.sidemenu-expanded .sidemenu-ghost{opacity:.14}
+body.sidemenu-expanded .sidemenu-ghost img{width:130px}
+body.sidemenu-expanded .sidemenu-ghost .sg-t{font-size:20px;margin-top:6px}
+body.sidemenu-expanded .sidemenu-ghost .sg-t span{font-size:18px}
 @media print{.sidemenu-ghost{display:none}}
