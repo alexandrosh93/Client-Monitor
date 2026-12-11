@@ -239,7 +239,10 @@
   .rh-mgr{order:4}.rh-impl{order:5}.rh-status{order:6;justify-self:start}.chevron{order:7}
   .rh-mgr,.rh-impl{text-align:center;justify-self:center}
   /* contact and latest note are in the row's tooltip and in the opened client, not on the line */
-  .rh-name .rh-contact,.rh-name .rh-note{display:none}
+  .rh-name .rh-contact{display:none}
+  /* the latest comment follows the name and uses all the room that is left */
+  .rh-name{display:flex;align-items:baseline;overflow:hidden;text-overflow:clip}
+  .rh-name .rh-note{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:10px;font-size:12px}
 }
 
 /* Grouped by status: the group heading already says it, so the status pill is not repeated on each row */
