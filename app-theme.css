@@ -232,3 +232,12 @@
 @media screen and (min-width:1100px){
   .view-btn .vb-lbl{max-width:120px;opacity:1;margin-left:6px;transform:none}
 }
+
+/* Desktop client list: every column starts at the same x on every row */
+@media screen and (min-width:769px){
+  .row-header{grid-template-columns:minmax(0,1fr) 76px 104px 270px 42px 42px 136px 14px}
+  .rh-modules{justify-content:flex-end;overflow:hidden}
+  .rh-mgr,.rh-impl{text-align:center;justify-self:center}
+  .rh-status{justify-self:start}
+  .rh-grade{justify-content:flex-start}
+}
