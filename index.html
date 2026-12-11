@@ -968,7 +968,7 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
 .hv-fu-act button:hover{background:var(--bg,#f4f5f7)}
 @media(max-width:600px){.hv-event:has(.hv-fu-act){flex-wrap:wrap}.hv-fu-act{width:100%;margin-left:0;margin-top:4px}}
 </style>
-<link rel="stylesheet" href="app-theme.css?v=ux-20261214">
+<link rel="stylesheet" href="app-theme.css?v=ux-20261215">
 </head>
 <body>
 
@@ -2440,7 +2440,7 @@ function buildRow(c){
   return `<div class="client-row" data-id="${c.id}" data-status="${esc(c.status)}">
     <div class="row-header" role="button" tabindex="0" aria-expanded="${expanded.has(c.id)}" onclick="toggle(${c.id})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();toggle(${c.id})}">
       <div class="rh-left">
-        <div class="rh-name" title="${esc(c.comment||'')}">${esc(c.name)}${contactLine?`<span class="rh-contact" style="font-size:11px;font-weight:400;color:var(--text-3);margin-left:8px">👤 ${esc(c.contact)}</span>`:''}${c.comment?`<span class="rh-note">· ${esc(c.comment)}</span>`:''}</div>
+        <div class="rh-name" title="${esc([c.contact?'Contact: '+c.contact:'',c.comment?'Latest note: '+c.comment:''].filter(Boolean).join('\n'))}">${esc(c.name)}${contactLine?`<span class="rh-contact" style="font-size:11px;font-weight:400;color:var(--text-3);margin-left:8px">👤 ${esc(c.contact)}</span>`:''}${c.comment?`<span class="rh-note">· ${esc(c.comment)}</span>`:''}</div>
         <div class="rh-sub-bar">${gradeOnRow}${progressBar}</div>
       </div>
       ${gradeOnRow}

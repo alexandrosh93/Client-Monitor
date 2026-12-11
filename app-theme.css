@@ -233,18 +233,19 @@
   .view-btn .vb-lbl{max-width:120px;opacity:1;margin-left:6px;transform:none}
 }
 
-/* Desktop client list: columns line up on every row; name, stars, progress and modules read as one
-   left block (no empty stretches between them), manager / implementor / status sit together on the right */
+/* Desktop client list: one compact line per client. Name on the left, then a fixed data block
+   (modules · progress · stars · manager · implementor [· status]) that lines up on every row. */
 @media screen and (min-width:769px){
-  .row-header{grid-template-columns:minmax(190px,32%) 76px 104px minmax(0,1fr) 42px 42px 136px 14px}
-  .rh-modules{justify-content:flex-start;overflow:hidden}
+  .row-header{grid-template-columns:minmax(0,1fr) 190px 112px 76px 42px 42px 136px 14px;padding:.42rem 1rem;gap:10px}
+  .rh-left{order:0}.rh-modules{order:1;justify-content:flex-start;overflow:hidden}.rh-progress{order:2}.rh-grade{order:3;justify-content:flex-start}
+  .rh-mgr{order:4}.rh-impl{order:5}.rh-status{order:6;justify-self:start}.chevron{order:7}
   .rh-mgr,.rh-impl{text-align:center;justify-self:center}
-  .rh-status{justify-self:start}
-  .rh-grade{justify-content:flex-start}
+  /* contact and latest note are in the row's tooltip and in the opened client, not on the line */
+  .rh-name .rh-contact,.rh-name .rh-note{display:none}
 }
 
 /* Grouped by status: the group heading already says it, so the status pill is not repeated on each row */
 @media screen and (min-width:769px){
   #list:has(.group-label[data-status]) .rh-status{display:none}
-  #list:has(.group-label[data-status]) .row-header{grid-template-columns:minmax(190px,32%) 76px 104px minmax(0,1fr) 42px 42px 14px}
+  #list:has(.group-label[data-status]) .row-header{grid-template-columns:minmax(0,1fr) 190px 112px 76px 42px 42px 14px}
 }
