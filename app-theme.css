@@ -304,3 +304,13 @@
   .date-card .inline-check{min-height:24px!important;gap:6px}
   .date-card .xlbl{line-height:1.2}
 }
+
+/* Opened client: details on the left, reminders / comments / tasks on the right (desktop) */
+@media screen and (min-width:769px){
+  .xbody{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+  .xside{order:-1}
+}
+/* phones: no floating "+" while a client is open (it covered the Add-comment button) */
+@media screen and (max-width:600px){
+  body:has(.client-row.expanded) .fab{display:none!important}
+}
