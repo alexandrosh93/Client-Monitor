@@ -335,3 +335,11 @@
   .expand-panel>.xbody,.expand-panel>.xactions{margin-left:auto;margin-right:auto}
   .xbar{max-width:none!important}
 }
+
+/* progress on its own line; grade and modules share the next line, half and half */
+@media screen and (min-width:601px){
+  .xbar{display:grid!important;grid-template-columns:1fr 1fr!important;gap:.5rem}
+  .xbar>.xbar-prog{grid-column:1/-1!important}
+  .xbar>.xbar-grade,.xbar>.mods-card{grid-column:auto!important}
+  .xbar .xbar-grade .star-edit span{padding:2px 3px}
+}
