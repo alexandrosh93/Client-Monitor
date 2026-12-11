@@ -502,6 +502,7 @@
       <span class="tk-pick"><span class="tk-pill" style="background:${STATUS_COLOR[t.status]}">${t.status}</span><select data-ctk-status>${STATUSES.map(s => `<option${s === t.status ? ' selected' : ''}>${s}</option>`).join('')}</select></span></div>`).join('');
     return `<div class="ctk-head"><span class="xlbl" style="margin:0">✓ Tasks · ${openCount} open</span>
       <a data-ctk-open="${id}">${all.length > 3 ? `All ${all.length}` : 'Open'} →</a></div>
+      <form class="ctk-add" data-ctk-add="${id}"><input type="text" maxlength="200" placeholder="Add a task and press Enter…" autocomplete="off" aria-label="New task for this client"><button type="submit">Add</button></form>
       ${rows || '<div class="tk-muted">No tasks yet.</div>'}`;
   }
   window.fillClientTasks = async function () {
@@ -515,6 +516,20 @@
     if (o) { e.stopPropagation(); return window.openTasksView({ client: Number(o.dataset.ctkOpen) }); }
     const t = e.target.closest('.ctk-title');
     if (t) { const row = t.closest('[data-ctk-id]'); if (row) { e.stopPropagation(); openDrawer(row.dataset.ctkId); } }
+  });
+  // Add a task for this client straight from its opened card
+  document.addEventListener('submit', async e => {
+    const f = e.target.closest && e.target.closest('[data-ctk-add]'); if (!f) return;
+    e.preventDefault(); e.stopPropagation();
+    const input = f.querySelector('input'), title = input.value.trim();
+    if (!title) { input.focus(); return; }
+    const id = Number(f.dataset.ctkAdd);
+    input.disabled = true;
+    const made = await insertTask({ title: title.slice(0, 200), assignee: api().getCurrentUser(), client_id: id });
+    if (made) api().toast('Task added');
+    const again = document.querySelector(`[data-ctk-add="${id}"] input`);
+    if (again) { again.disabled = false; if (made) again.focus(); else again.value = title; }
+    else input.disabled = false;
   });
   document.addEventListener('change', e => {
     const sel = e.target.closest && e.target.closest('[data-ctk-status]');

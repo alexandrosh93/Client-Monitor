@@ -184,3 +184,9 @@
   #tk-drawer.open{transform:none}
   .tkd-seg button{font-size:10.5px}
 }
+/* add a task from the opened client card */
+.ctk-add{display:flex;gap:6px;margin:.35rem 0 .45rem}
+.ctk-add input{flex:1;min-width:0;font:inherit;font-size:12px;padding:5px 8px;border:1px solid var(--border-md);border-radius:6px;background:var(--surface);color:var(--text)}
+.ctk-add input:focus{outline:none;border-color:var(--accent)}
+.ctk-add button{font:600 12px 'DM Sans',sans-serif;padding:5px 12px;border:none;border-radius:6px;background:var(--accent);color:#fff;cursor:pointer}
+@media(max-width:600px){.ctk-add input{font-size:16px;min-height:40px}.ctk-add button{min-height:40px}}
