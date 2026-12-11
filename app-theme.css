@@ -321,3 +321,10 @@
   .xside{order:1}.xbar{order:2}.xmain{order:3}.expand-panel>.xactions{order:4}
   .xdetails-card{margin:0}
 }
+
+/* Opened client on wide screens: sections keep a sensible width instead of stretching across the whole window */
+@media screen and (min-width:769px){
+  .expand-panel>.xbar,.expand-panel>.xbody,.expand-panel>.xactions{max-width:1180px;width:100%}
+  .xbar{grid-template-columns:minmax(230px,300px) max-content minmax(0,1fr)}
+  .expand-panel .xactions{justify-content:flex-end}
+}
