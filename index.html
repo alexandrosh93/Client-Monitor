@@ -968,7 +968,7 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
 .hv-fu-act button:hover{background:var(--bg,#f4f5f7)}
 @media(max-width:600px){.hv-event:has(.hv-fu-act){flex-wrap:wrap}.hv-fu-act{width:100%;margin-left:0;margin-top:4px}}
 </style>
-<link rel="stylesheet" href="app-theme.css?v=glass-20270117">
+<link rel="stylesheet" href="app-theme.css?v=glass-20270118">
 </head>
 <body>
 
@@ -1052,7 +1052,7 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
     <span class="smenu-label">More</span>
   </button>
-  <div class="smenu-section sec-rail-off">Manage</div>
+  <div class="smenu-section sec-rail-off sec-toggle" role="button" tabindex="0" aria-expanded="false" data-k="man" onclick="toggleSmenuSec('man')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSmenuSec('man')}">Manage</div>
   <button class="smenu-item" data-sec="man" onclick="openImplMgr();closeSideMenuAfterAction()">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="8" r="3.5"/><path d="M19 8v6M16 11h6"/></svg>
     <span class="smenu-label">Implementors</span>
@@ -1070,7 +1070,7 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
     <span class="smenu-label">Export Excel</span>
   </button>
 
-  <div class="smenu-section sec-rail-off">System</div>
+  <div class="smenu-section sec-rail-off sec-toggle" role="button" tabindex="0" aria-expanded="false" data-k="sys" onclick="toggleSmenuSec('sys')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSmenuSec('sys')}">System</div>
   <button class="smenu-item" data-sec="sys" id="btn-users-side" style="display:none" onclick="openUsersPanel();closeSideMenuAfterAction()">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="M19 4v4M17 6h4"/></svg>
     <span class="smenu-label">Users</span>
@@ -1720,6 +1720,19 @@ function closeSideMenu(){
   // Desktop collapses to icons only. Mobile slides the menu completely off-screen.
   minimizeSideMenu();
 }
+
+/* Manage / System open and close like an accordion; the choice is remembered */
+function toggleSmenuSec(k){
+  const m=document.getElementById('sidemenu');if(!m)return;
+  const open=m.classList.toggle('sec-'+k+'-open');
+  const h=m.querySelector('.sec-toggle[data-k="'+k+'"]');if(h)h.setAttribute('aria-expanded',String(open));
+  try{localStorage.setItem('cm_sm_'+k,open?'1':'0');}catch(e){}
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const m=document.getElementById('sidemenu');if(!m)return;
+  ['man','sys'].forEach(k=>{let v='0';try{v=localStorage.getItem('cm_sm_'+k)||'0';}catch(e){}
+    if(v==='1'){m.classList.add('sec-'+k+'-open');const h=m.querySelector('.sec-toggle[data-k="'+k+'"]');if(h)h.setAttribute('aria-expanded','true');}});
+});
 
 /* highlight the menu entry of the page that is open */
 function updateSideActive(){
