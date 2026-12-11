@@ -242,3 +242,9 @@
   .rh-status{justify-self:start}
   .rh-grade{justify-content:flex-start}
 }
+
+/* Grouped by status: the group heading already says it, so the status pill is not repeated on each row */
+@media screen and (min-width:769px){
+  #list:has(.group-label[data-status]) .rh-status{display:none}
+  #list:has(.group-label[data-status]) .row-header{grid-template-columns:minmax(190px,32%) 76px 104px minmax(0,1fr) 42px 42px 14px}
+}
