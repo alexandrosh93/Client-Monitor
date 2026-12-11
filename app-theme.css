@@ -282,3 +282,25 @@
   .xbar{grid-template-columns:1fr}
   .xbar>.xbar-grade{grid-column:1/-1}
 }
+
+/* Phones: progress, grade and modules are one slim row each (label beside the control) */
+@media screen and (max-width:600px){
+  .expand-panel{gap:.5rem}
+  .xbar{gap:.4rem}
+  .xbar .date-card{flex-direction:row!important;align-items:center;flex-wrap:wrap;gap:4px 10px!important;padding:.4rem .65rem!important;min-height:0}
+  .xbar .date-card>.xlbl{flex:0 0 64px;margin:0!important}
+  .xbar-prog .xprog{flex:1;min-width:0}
+  .xbar-grade .grade-line{margin:0}
+  .xbar-grade .star-edit span{padding:2px 3px;font-size:20px}
+  .xbar .mods-card>.xlbl{flex:1 1 100%;justify-content:space-between}
+  .xbar .mods-card #mod-view-1,.xbar .mods-card [id^=mod-view-]{flex:1 1 100%}
+  .xbody,.xmain,.xside{gap:.5rem}
+  .xmain .dates-row{gap:.4rem!important}
+  .date-card{padding:.45rem .6rem!important}
+  .date-card .inline-check{min-height:30px}
+}
+@media screen and (max-width:600px){
+  .date-card .xdate{min-height:34px!important}
+  .date-card .inline-check{min-height:24px!important;gap:6px}
+  .date-card .xlbl{line-height:1.2}
+}
