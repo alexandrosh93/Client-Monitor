@@ -249,3 +249,28 @@
   #list:has(.group-label[data-status]) .rh-status{display:none}
   #list:has(.group-label[data-status]) .row-header{grid-template-columns:minmax(0,1fr) 190px 112px 76px 42px 42px 14px}
 }
+
+/* Opened client (desktop): what people act on comes first.
+   1 dates + modules  ·  2 comments and tasks  ·  3 client details  ·  4 progress and actions.
+   (Status, manager, implementor and stars are already on the row header above.) */
+@media screen and (min-width:769px){
+  .client-row.expanded .expand-panel{display:flex;flex-direction:column}
+  .expand-panel>.dates-row{order:1;margin-top:0!important}
+  .expand-panel>div[style*="grid-template-columns:1fr 1fr"]{order:2;grid-template-columns:3fr 2fr!important}
+  .expand-panel>.xgrid:first-child{order:3;grid-template-columns:repeat(5,minmax(0,1fr))!important;margin-top:1.1rem;padding-top:.8rem;border-top:1px solid var(--border);gap:.5rem .9rem}
+  .expand-panel>.xactions{order:4}
+  /* inside the dates row: follow-up first, live date after the reminders */
+  .dates-row>.followup-cell{order:1}.dates-row>.vat-cell{order:2}.dates-row>.stk-cell{order:3}.dates-row>.live-cell{order:4}.dates-row>.mods-card{order:5}
+  /* details: name, client ID, contact, email on the first line; status … grade on the second */
+  .expand-panel>.xgrid:first-child::before{content:"Client details";grid-column:1/-1;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+  .expand-panel>.xgrid:first-child>div:nth-child(1){order:1;grid-column:span 2}
+  .expand-panel>.xgrid:first-child>div:nth-child(2){order:2}
+  .expand-panel>.xgrid:first-child>div:nth-child(4){order:3}
+  .expand-panel>.xgrid:first-child>div:nth-child(5){order:4}
+  .expand-panel>.xgrid:first-child>div:nth-child(3){order:5}
+  .expand-panel>.xgrid:first-child>div:nth-child(6){order:6}
+  .expand-panel>.xgrid:first-child>div:nth-child(7){order:7}
+  .expand-panel>.xgrid:first-child>div:nth-child(8){order:8}
+  .expand-panel>.xgrid:first-child>div:nth-child(9){order:9}
+  .expand-panel>.xgrid:first-child::before{order:0}
+}
