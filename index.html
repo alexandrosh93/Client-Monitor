@@ -997,7 +997,7 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
   <button class="mtile" id="msheet-users" style="display:none" onclick="closeMoreSheet();openUsersPanel()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/><path d="M19 8v6M22 11h-6"/></svg><span>Users</span></button>
   <button class="mtile" onclick="closeMoreSheet();openAuditTrail()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg><span>Audit trail</span></button>
   <button class="mtile" onclick="closeMoreSheet();openTrash()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg><span>Deleted</span></button>
-  <button class="mtile" onclick="closeMoreSheet();openSettings()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg><span>Sync &amp; backup</span></button>
+  <button class="mtile" onclick="closeMoreSheet();openSettings()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg><span>Sync &amp; client files</span></button>
   </div>
   <button class="msheet-out" onclick="closeMoreSheet();doLogout()">Log out</button>
 </div>
@@ -1085,7 +1085,7 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
   </button>
   <button class="smenu-item" data-sec="sys" onclick="openSettings();closeSideMenuAfterAction()">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12A9 9 0 0 1 18.5 5.8L21 8M21 3v5h-5M3 21v-5h5"/></svg>
-    <span class="smenu-label">Sync &amp; backup</span>
+    <span class="smenu-label">Sync &amp; client files</span>
   </button>
 
   <div style="flex:1"></div>
@@ -1520,45 +1520,21 @@ body.sidemenu-expanded #sidemenu .sidemenu-brand-text{flex-direction:column!impo
 <!-- Settings / Sync Modal -->
 <div class="modal-bg" id="settings-modal" onclick="bgClick(event,'settings-modal')">
   <div class="modal" style="width:440px;max-height:88vh;overflow-y:auto">
-    <h3>&#x2699;&#xFE0F; Backup &amp; Settings</h3>
-
-    <!-- Supabase connection status -->
-    <div style="background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:.75rem 1rem;margin-bottom:1.1rem;display:flex;align-items:center;gap:10px">
-      <div style="width:9px;height:9px;border-radius:50%;background:#16a34a;flex-shrink:0;box-shadow:0 0 0 3px rgba(22,163,74,.2)"></div>
-      <div>
-        <div style="font-size:12px;font-weight:600;color:#14532d">Connected to Supabase</div>
-        <div style="font-size:11px;color:#166534;margin-top:1px">Data syncs automatically across all devices — no setup needed.</div>
-      </div>
-    </div>
-
-    <!-- LAST BACKUP STATUS -->
-    <div id="backup-status-bar" style="background:var(--surface2);border:1px solid var(--border-md);border-radius:var(--radius);padding:.65rem 1rem;margin-bottom:.85rem;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <div>
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);margin-bottom:2px">Last backup</div>
-        <div id="last-backup-label" style="font-size:13px;font-weight:500;color:var(--text)">Never</div>
-      </div>
-      <div id="last-backup-gist" style="font-size:11px;color:var(--text-3)"></div>
-    </div>
-
-    <div style="display:flex;flex-direction:column;gap:10px">
-
-      <!-- DOWNLOAD BACKUP -->
-      <div style="border:1px solid var(--border-md);border-radius:var(--radius);padding:.85rem 1rem">
-        <div style="font-size:13px;font-weight:600;margin-bottom:3px">&#x2B07; Download backup</div>
-        <div style="font-size:12px;color:var(--text-2);margin-bottom:.65rem;line-height:1.5">Downloads a <strong>.json</strong> file with all your clients, modules, implementors and audit log. Save it to iCloud, OneDrive or Google Drive.</div>
-        <button class="btn-sync" onclick="exportJSON()">&#x2B07; Download backup file</button>
-      </div>
-
-      <!-- RESTORE FROM FILE (admins) -->
-      <div class="admin-only" style="border:1px solid var(--border-md);border-radius:var(--radius);padding:.85rem 1rem">
-        <div style="font-size:13px;font-weight:600;margin-bottom:3px">&#x2B06; Restore from file</div>
-        <div style="font-size:12px;color:var(--text-2);margin-bottom:.65rem;line-height:1.5">Select a previously downloaded backup file to restore all data. <strong style="color:#a32d2d">This will replace all current data.</strong></div>
-        <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:var(--surface2);border:1px solid var(--border-md);border-radius:var(--radius);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif">
-          &#x2B06; Choose backup file
-          <input type="file" accept=".json" style="display:none" onchange="importJSON(this)">
-        </label>
-      </div>
-
+    <h3>Sync &amp; client files</h3>
+    <p style="font-size:13px;line-height:1.55">Changes sync to Supabase. Sync does not create a separate backup.</p>
+    <div class="admin-only" style="font-size:13px;line-height:1.55">
+      <p>These files contain <strong>client records only</strong>. They exclude tasks, projects, history, deleted items and separate lookup tables. Keep a separate database backup.</p>
+      <fieldset id="file-actions" style="border:0;padding:0;min-width:0">
+        <label for="file-key">File passphrase</label>
+        <input style="width:100%;margin:4px 0 10px" type="password" id="file-key" autocomplete="new-password" placeholder="Use 14 or more characters">
+        <label for="file-confirm">Repeat passphrase for a new export</label>
+        <input style="width:100%;margin:4px 0 10px" type="password" id="file-confirm" autocomplete="new-password">
+        <p>Use a unique passphrase and keep it separately. A lost passphrase cannot be recovered.</p>
+        <button class="btn-sync" onclick="exportJSON()">Download encrypted client file</button>
+        <hr style="border:0;border-top:1px solid var(--border-md);margin:16px 0">
+        <p><strong>Restore missing clients</strong> adds missing IDs only. Existing records stay unchanged. Use Deleted items first to recover linked tasks and projects. For older unencrypted files, leave both boxes empty.</p>
+        <input type="file" accept=".json" aria-label="Restore missing clients" style="width:100%" onchange="importJSON(this)">
+      </fieldset>
     </div>
 
     <div class="modal-btns" style="margin-top:1rem">
@@ -1633,7 +1609,6 @@ const clogOpen=new Set();
 const clogEdit={};
 let selStatuses=new Set();
 let sortMode='status';
-let syncTimer=null;
 let lastGistUpdate=null;
 let autoRefreshInterval=null;
 let pollBusy=false;
@@ -1838,118 +1813,101 @@ function startAutoRefresh(){
 
 async function gistSaveSettings(){toast("Sync now handled by Supabase.");}
 
-/* ── SAVE (local + debounced Gist push) ── */
-// Only the clients that changed are written, so one person's stale copy never
-// overwrites a colleague's edits or brings back a client someone else deleted.
-let _dirtyIds=new Set(),_dirtyAll=false;
-function save(id){
-  if(id===undefined)_dirtyAll=true;else _dirtyIds.add(id);
-  clearTimeout(syncTimer);
-  setSyncStatus('spin','Saving…');
-  syncTimer=setTimeout(()=>pushToSupabase(),1500);
-}
-function saveNow(id){
-  if(id===undefined)_dirtyAll=true;else _dirtyIds.add(id);
-  clearTimeout(syncTimer);
-  setSyncStatus('spin','Saving…');
-  pushToSupabase();
-}
-async function pushToSupabase(){
-  const all=_dirtyAll,ids=[..._dirtyIds];
-  _dirtyAll=false;_dirtyIds.clear();
-  const rows=(all?clients:clients.filter(c=>ids.includes(c.id))).map(clientToDb);
-  if(!rows.length){setSyncStatus('ok','Supabase ✓');return;}
-  try{
-    const {error}=await sb.from('clients').upsert(rows,{onConflict:'id'});
-    if(error)throw error;
-    setSyncStatus('ok','Supabase ✓');
-    stampBackup('supabase');
-  }catch(e){
-    console.error('Save error:',e);
-    if(all)_dirtyAll=true;else ids.forEach(i=>_dirtyIds.add(i));
-    setSyncStatus('err','Save failed');
-    toast('Could not save to Supabase.');
-  }
-}
-
-/* ── EXPORT / IMPORT ── */
-const BACKUP_KEY='avps_last_backup';
-
-function updateBackupStatus(){
-  const el=document.getElementById('last-backup-label');
-  const gistEl=document.getElementById('last-backup-gist');
-  if(!el)return;
-  const stored=localStorage.getItem(BACKUP_KEY);
-  if(!stored){el.textContent='Never';el.style.color='#a32d2d';return;}
-  try{
-    const {ts,type}=JSON.parse(stored);
-    const d=new Date(ts);
-    const now=new Date();
-    const diffMs=now-d;
-    const diffMins=Math.floor(diffMs/60000);
-    const diffHrs=Math.floor(diffMs/3600000);
-    const diffDays=Math.floor(diffMs/86400000);
-    let ago=diffMins<1?'Just now':diffMins<60?diffMins+'m ago':diffHrs<24?diffHrs+'h ago':diffDays+'d ago';
-    const full=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-    el.textContent=full+' ('+ago+')';
-    el.style.color=diffDays>=7?'#a32d2d':diffDays>=3?'#8a5a1a':'#1e3a6e';
-    if(gistEl)gistEl.textContent=type==='file'?'📁 Manual file backup':'';
-  }catch(e){el.textContent='Unknown';}
-}
-
-function stampBackup(type){
-  localStorage.setItem(BACKUP_KEY,JSON.stringify({ts:new Date().toISOString(),type:type||'file'}));
-  updateBackupStatus();
-}
-
-function exportJSON(){
-  const data=JSON.stringify({c:clients,n:nextId,impl:implementors,mods:ALL_MODS,audit:auditLog},null,2);
-  const blob=new Blob([data],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='client_monitor_backup_'+new Date().toISOString().slice(0,10)+'.json';
-  a.click();
-  URL.revokeObjectURL(a.href);
-  stampBackup('file');
-  audit('Backup','System','Manual backup file downloaded');
-  setSyncMsg('✓ Backup file downloaded.','#1e3a6e');
-  toast('Backup downloaded.');
-}
-
-function importJSON(input){
-  const file=input.files[0];
-  if(!file)return;
-  if(!isAdminUser){toast('Only administrators can restore from a backup file.');input.value='';return;}
-  if(file.size>20*1024*1024){toast('That file is too large to be a backup.');input.value='';return;}
-  const reader=new FileReader();
-  reader.onload=e=>{
+// Serialize updates for each client. An edit must never insert a missing row
+// or write a stale copy of fields that the user did not touch.
+const clientWrites=new Map();
+let clientRevision=0;
+function updateClient(id,patch){
+  clientRevision++;
+  const previous=clientWrites.get(id)||Promise.resolve();
+  const write=previous.then(async()=>{
     try{
-      const data=JSON.parse(e.target.result);
-      if(!Array.isArray(data.c))throw new Error('Invalid format');
-      // keep only well-formed client rows, normalised through the DB mapping
-      data.c=data.c.filter(x=>x&&typeof x==='object'&&Number.isInteger(x.id)&&typeof x.name==='string')
-        .map(x=>dbToClient(clientToDb({...x,modules:Array.isArray(x.modules)?x.modules.map(String):[],commentLog:Array.isArray(x.commentLog)?x.commentLog:[]})));
-      data.impl=Array.isArray(data.impl)?data.impl.filter(v=>typeof v==='string'):[];
-      data.mods=Array.isArray(data.mods)?data.mods.filter(v=>typeof v==='string'):[];
-      delete data.audit;
-      if(!confirm('Restore '+data.c.length+' clients from backup?\n\nThis will replace ALL current data. This cannot be undone.'))return;
-      clients=data.c;
-      nextId=data.n||clients.length+1;
-      implementors=data.impl||[];
-      if(data.mods&&data.mods.length)ALL_MODS=data.mods;
-      save();render();buildVatBanner();buildStkBanner();
-      stampBackup('file');
-      audit('Restore','System','Data restored from backup file: '+file.name);
-      closeModal('settings-modal');
-      toast('Data restored from backup.');
-    }catch(e){setSyncMsg('Invalid backup file — could not restore.','#a32d2d');}
-  };
-  reader.readAsText(file);
-  input.value='';
+      const {data,error}=await sb.from('clients').update(patch).eq('id',id).select('id').single();
+      if(error||data?.id!==id)throw error||new Error('Client no longer available');
+      setSyncStatus('ok','Supabase ✓');
+      return true;
+    }catch{
+      setSyncStatus('err','Save failed');
+      toast('Change not saved. Refresh and check the client before trying again.');
+      return false;
+    }
+  });
+  clientWrites.set(id,write);
+  write.finally(()=>{if(clientWrites.get(id)===write)clientWrites.delete(id);});
+  return write;
 }
+
+function clearFileKeys(){
+  document.getElementById('file-key').value='';
+  document.getElementById('file-confirm').value='';
+  hidePasswords(document.getElementById('file-actions'));
+}
+
+async function exportJSON(){
+  const controls=document.getElementById('file-actions');
+  if(!isAdminUser||controls.disabled)return;
+  const key=document.getElementById('file-key').value;
+  if(key.trim().length<14||key!==document.getElementById('file-confirm').value){
+    setSyncMsg('Enter the same passphrase of at least 14 characters twice.','#a32d2d');return;
+  }
+  controls.disabled=true;
+  clearFileKeys();
+  setSyncMsg('Reading saved clients and encrypting…');
+  try{
+    const {encryptClients}=await import('./client-file.mjs');
+    if((await Promise.all(clientWrites.values())).includes(false))throw new Error('Pending change failed');
+    const {data,error,count}=await sb.from('clients').select('*',{count:'exact'}).order('id');
+    if(error||!data?.length||data.length!==count)throw new Error('Incomplete export');
+    const file=await encryptClients(data,key);
+    const url=URL.createObjectURL(new Blob([file],{type:'application/json'}));
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='client_monitor_clients_'+new Date().toISOString().slice(0,10)+'.json';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    audit('Backup','System','Encrypted export requested for '+count+' clients');
+    setSyncMsg('Download requested for '+count+' clients. Check your downloads and keep the file safe.');
+  }catch{
+    setSyncMsg('Cannot create a complete client file. Check your connection, browser and export size.','#a32d2d');
+  }finally{controls.disabled=false;}
+}
+
+async function importJSON(input){
+  const file=input.files[0];
+  input.value='';
+  const controls=document.getElementById('file-actions');
+  if(!file||!isAdminUser||controls.disabled)return;
+  const key=document.getElementById('file-key').value;
+  clearFileKeys();
+  controls.disabled=true;
+  setSyncMsg('Checking client file…');
+  let writing=false;
+  try{
+    const {readClients,maxBytes}=await import('./client-file.mjs');
+    if(file.size>maxBytes){setSyncMsg('File exceeds the 20 MB limit.','#a32d2d');return;}
+    const rows=await readClients(await file.text(),key,clientToDb);
+    if(!confirm('Check '+rows.length+' clients and add only missing IDs? Existing clients will not be changed.')){
+      setSyncMsg('Restore cancelled.');return;
+    }
+    writing=true;
+    setSyncMsg('Restoring missing clients…');
+    // Conflict handling must happen in the database, including for concurrent inserts.
+    const {error,count}=await sb.from('clients').upsert(rows,{onConflict:'id',ignoreDuplicates:true,count:'exact'});
+    if(error||!Number.isInteger(count))throw new Error('Unconfirmed restore');
+    clientRevision++;
+    audit('Restore','System','Added '+count+' missing clients from file');
+    setSyncMsg('Added '+count+' clients. Skipped '+(rows.length-count)+' existing IDs.');
+    if(count)await load();
+  }catch{
+    setSyncMsg(writing?'Restore unconfirmed. Refresh and check the saved clients.':'Cannot read client file. Check the file and passphrase.','#a32d2d');
+  }finally{controls.disabled=false;}
+}
+
 
 /* ── LOAD ── */
 async function load(){
+  if(clientWrites.size)await Promise.all(clientWrites.values());
+  const revision=clientRevision;
   setSyncStatus('spin','Loading…');
   try{
     const [cRes,iRes,mRes,aRes,dnRes]=await Promise.all([
@@ -1959,6 +1917,7 @@ async function load(){
       sb.from('audit_log').select('*').order('ts',{ascending:false}).limit(500),
       sb.rpc('get_display_names')
     ]);
+    if(revision!==clientRevision)return;
     if(cRes.error)throw cRes.error;
     clients=(cRes.data||[]).map(dbToClient);
     nextId=clients.length>0?Math.max(...clients.map(c=>c.id))+1:1;
@@ -1994,7 +1953,6 @@ async function load(){
 async function openSettings(){
   setSyncMsg('');
   document.getElementById('settings-modal').classList.add('open');
-  updateBackupStatus();
 }
 
 function showConnectedBanner(gistId){
@@ -2017,7 +1975,6 @@ function switchTab(tab){
   document.getElementById('tab-gist').style.color=tab==='gist'?'#fff':'var(--text-2)';
   document.getElementById('tab-export').style.background=tab==='export'?'var(--accent)':'var(--surface2)';
   document.getElementById('tab-export').style.color=tab==='export'?'#fff':'var(--text-2)';
-  if(tab==='export')updateBackupStatus();
 }
 
 async function gistSaveSettings(){toast("Sync now handled by Supabase.");}
@@ -2676,11 +2633,7 @@ function fld(id,k,v){
   }
   const col=FIELD_MAP[k]||k;
   const dbVal=(v==='')?null:v;
-  sb.from('clients').update({[col]:dbVal}).eq('id',id)
-    .then(({error})=>{
-      if(error){console.error('Update error:',error);setSyncStatus('err','Save failed');}
-      else setSyncStatus('ok','Supabase ✓');
-    });
+  updateClient(id,{[col]:dbVal});
   const was=expanded.has(id);render();if(was)expanded.add(id);
   buildVatBanner();buildStkBanner();
 }
@@ -2693,11 +2646,7 @@ function fldClientEmail(id,input){
 }
 
 function _saveCommentLog(c){
-  sb.from('clients').update({comment:c.commentLog.length?JSON.stringify(c.commentLog):null}).eq('id',c.id)
-    .then(({error})=>{
-      if(error){console.error('Comment save error:',error);setSyncStatus('err','Save failed');}
-      else setSyncStatus('ok','Supabase ✓');
-    });
+  return updateClient(c.id,{comment:c.commentLog.length?JSON.stringify(c.commentLog):null});
 }
 function _pushSystemLog(c,text){
   c.commentLog=[{text,ts:new Date().toISOString(),user:currentUser,type:'system'},...(c.commentLog||[])];
@@ -2765,17 +2714,31 @@ function saveCommentEdit(id,idx){
   delete clogEdit[id+'-'+idx];
   _saveCommentLog(c);_rerender(id);
 }
-function deleteComment(id,idx){
+const deletingComments=new Set();
+async function deleteComment(id,idx){
   const c=clients.find(x=>x.id===id);if(!c)return;
   const entry=c.commentLog[idx];if(!entry)return;
   if(!confirm('Delete this comment?\n\nIt can be restored from Settings → Deleted items.'))return;
-  sb.from('deleted_items').insert({kind:'comment',label:c.name,data:{client_id:c.id,entry}})
-    .then(({error})=>{if(error)console.error('Comment backup error:',error);});
-  audit('Delete',c.name,'Comment deleted: "'+String(entry.text||'').slice(0,120)+'"');
-  c.commentLog.splice(idx,1);
-  c.comment=c.commentLog.length?c.commentLog[0].text:'';
-  delete clogEdit[id+'-'+idx];
-  _saveCommentLog(c);_rerender(id);
+  if(deletingComments.has(id))return;
+  deletingComments.add(id);
+  try{
+    const before=JSON.stringify(c.commentLog);
+    const {error}=await sb.from('deleted_items').insert({kind:'comment',label:c.name,data:{client_id:c.id,entry}});
+    if(error)throw error;
+    if(!clients.includes(c)||before!==JSON.stringify(c.commentLog)){
+      toast('Comments changed. Check the list before deleting.');return;
+    }
+    const remaining=c.commentLog.filter((_,i)=>i!==idx);
+    // Keep the original visible until the backup and the update are confirmed.
+    if(!await updateClient(id,{comment:remaining.length?JSON.stringify(remaining):null}))return;
+    audit('Delete',c.name,'Comment moved to Deleted items');
+    if(before!==JSON.stringify(c.commentLog)){await load();return;}
+    c.commentLog=remaining;
+    c.comment=remaining.length?remaining[0].text:'';
+    delete clogEdit[id+'-'+idx];
+    _rerender(id);
+  }catch{toast('Could not confirm the comment backup. Check Deleted items.');}
+  finally{deletingComments.delete(id);}
 }
 
 function clearReminder(id,type){
@@ -2795,7 +2758,9 @@ function clearReminder(id,type){
     }
     c.nextFollowupDate='';
   }
-  save(id);
+  if(type==='vat')updateClient(id,{vat_date:null,vat_done:false});
+  if(type==='stk')updateClient(id,{stk_date:null,stk_done:false});
+  if(type==='followup')updateClient(id,{next_followup_date:null});
   const was=expanded.has(id);render();if(was)expanded.add(id);
   buildVatBanner();buildStkBanner();
 }
@@ -2819,10 +2784,9 @@ function setGrd(id,v){
   const old=c.grade||0;
   c.grade=v;
   audit('Edit',c.name,'Grade: "'+old+'" → "'+v+'"');
-  save(id);
+  updateClient(id,{grade:v}).then(ok=>{if(ok)toast('Grade saved.');});
   // re-render so both row header stars AND expand panel stars update
   const was=expanded.has(id);render();if(was)expanded.add(id);
-  toast('Grade saved.');
 }
 
 function tModFld(id,m,on){
@@ -2831,7 +2795,7 @@ function tModFld(id,m,on){
   else c.modules=c.modules.filter(x=>x!==m);
   audit('Edit',c.name,'Modules: '+(on?'added':'removed')+' "'+m+'"');
   _pushSystemLog(c,'Modules: '+(on?'added':'removed')+' "'+m+'"');
-  save(id);
+  updateClient(id,{modules:[...c.modules]});
   // update the mod-toggle visual without full re-render
   const lbl=document.querySelector(`#mod-edit-${id} .mod-toggle[data-mod="${CSS.escape(m)}"]`);
   if(lbl)lbl.classList.toggle('on',on);
@@ -2844,7 +2808,7 @@ function tModFld(id,m,on){
 }
 function tMtg(id,on){
   const c=clients.find(x=>x.id===id);if(!c)return;
-  c.mtgSet=on;save(id);
+  c.mtgSet=on;updateClient(id,{mtg_set:on});
   const di=document.getElementById('md-'+id);if(di)di.disabled=!on;
   const was=expanded.has(id);render();if(was)expanded.add(id);
 }
@@ -2852,7 +2816,7 @@ function tLiveDate(id,on){
   const c=clients.find(x=>x.id===id);if(!c)return;
   if(!on){
     audit('Edit',c.name,'Live Date: "'+( c.liveDate||'(empty)')+'" → "(empty)"');
-    c.liveDate='';save(id);
+    c.liveDate='';updateClient(id,{live_date:null});
   }
   const di=document.getElementById('ld-'+id);
   if(di){di.disabled=!on;if(!on)di.value='';}
@@ -2870,7 +2834,6 @@ function toggleModEdit(id){
 function updateProgress(id,val,slider){
   const c=clients.find(x=>x.id===id);if(!c)return;
   c.progress=parseInt(val);
-  save(id);
   const pct=c.progress;
   // one calm colour; low progress is not an alarm, it only means an early stage
   const color=pct===100?'#047857':'#3b6cc7';
@@ -2888,19 +2851,18 @@ function updateProgress(id,val,slider){
 function auditProgress(id,val){
   const c=clients.find(x=>x.id===id);if(!c)return;
   audit('Edit',c.name,'Progress: "'+val+'%"');
-  sb.from('clients').update({progress:parseInt(val)}).eq('id',id).then(({error})=>{if(error)console.error('Progress error:',error);else setSyncStatus('ok','Supabase ✓');});
+  updateClient(id,{progress:parseInt(val,10)});
 }
 
 async function delClient(id){
   const c=clients.find(x=>x.id===id);if(!c)return;
   if(!confirm(`Delete "${c.name}"?\n\nIts tasks are deleted too. Everything can be restored from Settings → Deleted items.`))return;
+  if(clientWrites.has(id)&&!await clientWrites.get(id))return;
+  const {error,data}=await sb.from('clients').delete().eq('id',id).select('id').single();
+  if(error||data?.id!==id){toast('Delete not confirmed. Refresh and check the client.');return;}
+  clientRevision++;
   audit('Delete',c.name,'Client deleted');
   clients=clients.filter(x=>x.id!==id);expanded.delete(id);render();buildVatBanner();buildStkBanner();
-  const {error}=await sb.from('clients').delete().eq('id',id);
-  if(error){
-    console.error('Delete error:',error);setSyncStatus('err','Delete failed');
-    toast('Delete failed: '+(error.message||'unknown error'));load();return;
-  }
   setSyncStatus('ok','Supabase ✓');
   if(window.reloadTasks)window.reloadTasks();
   toastAction(`"${c.name}" deleted.`,'Undo',async()=>{
@@ -3117,7 +3079,9 @@ function openAdd(){
   document.getElementById('add-modal').classList.add('open');
   setTimeout(()=>document.getElementById('m-name').focus(),80);
 }
+let creatingClient=false;
 async function saveNew(){
+  if(creatingClient)return;
   const name=document.getElementById('m-name').value.trim();
   if(!name){showFieldErr('m-name','Enter the client name.');return;}
   if(!document.getElementById('m-mgr').value){showFieldErr('m-mgr','Choose a manager.');return;}
@@ -3125,7 +3089,7 @@ async function saveNew(){
   if(emailInput.value&&!emailInput.checkValidity()){toast('Enter a valid client email.');emailInput.focus();return;}
   const mods=[...document.querySelectorAll('.mods-check input:checked')].map(x=>x.value);
   const mImpl=document.getElementById('m-impl');
-  const newC={id:nextId++,name,
+  const newC={id:nextId,name,
     clientCode:document.getElementById('m-client-code').value.trim(),
     contact:document.getElementById('m-contact').value.trim(),
     email:emailInput.value.trim().toLowerCase(),
@@ -3140,15 +3104,30 @@ async function saveNew(){
   const initComment=document.getElementById('m-comment').value.trim();
   newC.commentLog=initComment?[{text:initComment,ts:new Date().toISOString(),user:currentUser}]:[];
   newC.comment=initComment;
-  clients.push(newC);
-  closeModal('add-modal');render();
-  audit('Create',newC.name,'New client added');
-  toast('Client added.');
-  const {error}=await sb.from('clients').insert(clientToDb(newC));
-  if(error){console.error('Insert error:',error);toast('Warning: save to Supabase failed.');}
-  else setSyncStatus('ok','Supabase ✓');
+  creatingClient=true;
+  const button=document.querySelector('#add-modal .btn-primary');
+  if(button)button.disabled=true;
+  try{
+    const {error,data}=await sb.from('clients').insert(clientToDb(newC)).select('id').single();
+    if(error||data?.id!==newC.id){
+      if(error?.code==='23505')await load();
+      toast('Client not confirmed. Check the list before retrying.');return;
+    }
+    clientRevision++;
+    nextId=Math.max(nextId,newC.id+1);
+    if(!clients.some(c=>c.id===newC.id))clients.push(newC);
+    closeModal('add-modal');render();
+    audit('Create',newC.name,'New client added');
+    toast('Client added.');
+    setSyncStatus('ok','Supabase ✓');
+  }catch{
+    toast('Check the client list before retrying.');
+  }finally{
+    creatingClient=false;
+    if(button)button.disabled=false;
+  }
 }
-function closeModal(id){const m=document.getElementById(id);if(!m)return;hidePasswords(m);m.classList.remove('open');}
+function closeModal(id){if(id==='settings-modal')clearFileKeys();const m=document.getElementById(id);if(!m)return;hidePasswords(m);m.classList.remove('open');}
 let _bgDown=null;
 document.addEventListener('mousedown',e=>{_bgDown=e.target;},true);
 /* close only when the press AND the release both happen on the backdrop,
